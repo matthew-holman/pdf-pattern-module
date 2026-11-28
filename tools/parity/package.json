@@ -1,0 +1,2 @@
+{ "name": "@sewprinty/parity", "private": true, "type": "module",
+  "dependencies": { "@sewprinty/pattern-core": "1.0.0", "@sewprinty/pattern-pdfjs": "1.0.0", "@sewprinty/pattern-fixtures": "1.0.0" } }

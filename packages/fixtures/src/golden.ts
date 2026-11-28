@@ -1,0 +1,83 @@
+import {
+  currentRules,
+  type AnalysisResult,
+  type LayerClassification,
+  type PdfReader,
+  type PriceResult,
+  type PricingSettings,
+  type PrintPlan,
+  type PrintSelection,
+  type Rules,
+} from '@sewprinty/pattern-core'
+import { byteSourceFromBytes } from '@sewprinty/pattern-pdfjs'
+
+export interface ExpectedCase {
+  selection: PrintSelection
+  settings: PricingSettings
+  price: PriceResult
+  plan: PrintPlan | null
+}
+
+/** The shape of every fixture's expected.json. */
+export interface Expected {
+  analysis: AnalysisResult
+  /** Correct classification; null when analysis fails. */
+  classification: LayerClassification | null
+  cases: ExpectedCase[]
+}
+
+export interface FixtureOutput {
+  analysis: AnalysisResult
+  suggestion: LayerClassification | null
+  cases: { price: PriceResult; plan: PrintPlan | null }[]
+}
+
+/**
+ * Everything a runtime must reproduce byte for byte for one fixture. Pure apart from
+ * the injected reader, so the same function runs in Node, a Web Worker and workerd.
+ */
+export async function runFixture(
+  bytes: Uint8Array,
+  inputs: Pick<Expected, 'cases'>,
+  reader: PdfReader,
+  rules: Rules = currentRules,
+): Promise<FixtureOutput> {
+  const analysis = await rules.analysePdf(byteSourceFromBytes(bytes), reader)
+  if (!analysis.ok) return { analysis, suggestion: null, cases: [] }
+  const facts = analysis.facts
+  return {
+    analysis,
+    suggestion: rules.suggestClassification(facts),
+    cases: inputs.cases.map((c) => {
+      const price = rules.priceLine(facts, c.selection, c.settings)
+      return { price, plan: price.ok ? rules.planPrint(facts, c.selection) : null }
+    }),
+  }
+}
+
+export interface ClassificationScore {
+  layers: number
+  correct: number
+  /** size ↔ shared confusions: the launch target is zero. */
+  sizeSharedSwaps: string[]
+}
+
+export function scoreClassification(suggested: LayerClassification, correct: LayerClassification): ClassificationScore {
+  const kindOf = (c: LayerClassification) => {
+    const m = new Map<string, string>()
+    c.sizeLayerIds.forEach((id) => m.set(id, 'size'))
+    c.sharedLayerIds.forEach((id) => m.set(id, 'shared'))
+    c.ignoredLayerIds.forEach((id) => m.set(id, 'ignored'))
+    return m
+  }
+  const s = kindOf(suggested)
+  const k = kindOf(correct)
+  let correctCount = 0
+  const swaps: string[] = []
+  for (const [id, kind] of k) {
+    const got = s.get(id)
+    if (got === kind) correctCount++
+    else if ((got === 'size' && kind === 'shared') || (got === 'shared' && kind === 'size')) swaps.push(id)
+  }
+  return { layers: k.size, correct: correctCount, sizeSharedSwaps: swaps }
+}

@@ -1,0 +1,10 @@
+{
+  "analysis": {
+    "ok": false,
+    "error": {
+      "code": "DAMAGED"
+    }
+  },
+  "classification": null,
+  "cases": []
+}

@@ -1,0 +1,148 @@
+{
+  "analysis": {
+    "ok": true,
+    "facts": {
+      "rulesVersion": "1.0.0",
+      "sha256": "b20b22d13d8f8110e318847831d244b33411d206dcb436f72d0eb9498c6f608f",
+      "byteSize": 2140,
+      "pageCount": 3,
+      "pages": [
+        {
+          "widthTenthMm": 2100,
+          "heightTenthMm": 2970,
+          "sizeClass": "HOME_PRINT"
+        },
+        {
+          "widthTenthMm": 2100,
+          "heightTenthMm": 2970,
+          "sizeClass": "HOME_PRINT"
+        },
+        {
+          "widthTenthMm": 2100,
+          "heightTenthMm": 2970,
+          "sizeClass": "HOME_PRINT"
+        }
+      ],
+      "layers": [
+        {
+          "layerId": "6R0",
+          "name": "S",
+          "defaultVisible": true
+        },
+        {
+          "layerId": "7R0",
+          "name": "M",
+          "defaultVisible": true
+        },
+        {
+          "layerId": "8R0",
+          "name": "A4 grid",
+          "defaultVisible": true
+        }
+      ],
+      "layerTree": [
+        {
+          "kind": "layer",
+          "layerId": "6R0"
+        },
+        {
+          "kind": "layer",
+          "layerId": "7R0"
+        },
+        {
+          "kind": "layer",
+          "layerId": "8R0"
+        }
+      ],
+      "warnings": [
+        {
+          "code": "HOME_PRINT_PAGES",
+          "pages": [
+            1,
+            2,
+            3
+          ]
+        }
+      ],
+      "blockingErrors": []
+    }
+  },
+  "classification": {
+    "sizeLayerIds": [
+      "6R0",
+      "7R0"
+    ],
+    "sharedLayerIds": [],
+    "ignoredLayerIds": [
+      "8R0"
+    ]
+  },
+  "cases": [
+    {
+      "selection": {
+        "uploadId": "fixture-a4-home-print-1",
+        "classification": {
+          "sizeLayerIds": [
+            "6R0",
+            "7R0"
+          ],
+          "sharedLayerIds": [],
+          "ignoredLayerIds": [
+            "8R0"
+          ]
+        },
+        "selectedSizeLayerIds": [
+          "6R0"
+        ],
+        "sheetSplit": "together",
+        "copies": 1
+      },
+      "settings": {
+        "settingsVersion": 3,
+        "pricePerSheetOre": 8900,
+        "minimumChargeOre": 14900,
+        "maxCopies": 20,
+        "vatRateBasisPoints": 2500
+      },
+      "price": {
+        "ok": true,
+        "price": {
+          "rulesVersion": "1.0.0",
+          "settingsVersion": 3,
+          "sheetsPerCopy": 3,
+          "copies": 1,
+          "sheetsTotal": 3,
+          "pricePerSheetOre": 8900,
+          "subtotalOre": 26700,
+          "minimumApplied": false,
+          "totalOre": 26700,
+          "vatOre": 5340
+        }
+      },
+      "plan": {
+        "rulesVersion": "1.0.0",
+        "sha256": "b20b22d13d8f8110e318847831d244b33411d206dcb436f72d0eb9498c6f608f",
+        "copies": 1,
+        "jobs": [
+          {
+            "jobKey": "together",
+            "label": "All selected sizes",
+            "pages": [
+              1,
+              2,
+              3
+            ],
+            "layersOn": [
+              "6R0"
+            ],
+            "layersOff": [
+              "7R0",
+              "8R0"
+            ],
+            "sheets": 3
+          }
+        ]
+      }
+    }
+  ]
+}

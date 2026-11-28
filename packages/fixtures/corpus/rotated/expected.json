@@ -1,0 +1,103 @@
+{
+  "analysis": {
+    "ok": true,
+    "facts": {
+      "rulesVersion": "1.0.0",
+      "sha256": "ac45cf7934fc270603ff84ac71ed973ef5833d69fadbf7a86db6dc3a2b18a067",
+      "byteSize": 714,
+      "pageCount": 3,
+      "pages": [
+        {
+          "widthTenthMm": 8410,
+          "heightTenthMm": 11890,
+          "sizeClass": "A0_FIT"
+        },
+        {
+          "widthTenthMm": 2970,
+          "heightTenthMm": 2100,
+          "sizeClass": "HOME_PRINT"
+        },
+        {
+          "widthTenthMm": 8410,
+          "heightTenthMm": 11890,
+          "sizeClass": "A0_FIT"
+        }
+      ],
+      "layers": [],
+      "layerTree": [],
+      "warnings": [
+        {
+          "code": "HOME_PRINT_PAGES",
+          "pages": [
+            2
+          ]
+        },
+        {
+          "code": "NO_LAYERS"
+        }
+      ],
+      "blockingErrors": []
+    }
+  },
+  "classification": {
+    "sizeLayerIds": [],
+    "sharedLayerIds": [],
+    "ignoredLayerIds": []
+  },
+  "cases": [
+    {
+      "selection": {
+        "uploadId": "fixture-rotated-1",
+        "classification": {
+          "sizeLayerIds": [],
+          "sharedLayerIds": [],
+          "ignoredLayerIds": []
+        },
+        "selectedSizeLayerIds": [],
+        "sheetSplit": "together",
+        "copies": 1
+      },
+      "settings": {
+        "settingsVersion": 3,
+        "pricePerSheetOre": 8900,
+        "minimumChargeOre": 14900,
+        "maxCopies": 20,
+        "vatRateBasisPoints": 2500
+      },
+      "price": {
+        "ok": true,
+        "price": {
+          "rulesVersion": "1.0.0",
+          "settingsVersion": 3,
+          "sheetsPerCopy": 3,
+          "copies": 1,
+          "sheetsTotal": 3,
+          "pricePerSheetOre": 8900,
+          "subtotalOre": 26700,
+          "minimumApplied": false,
+          "totalOre": 26700,
+          "vatOre": 5340
+        }
+      },
+      "plan": {
+        "rulesVersion": "1.0.0",
+        "sha256": "ac45cf7934fc270603ff84ac71ed973ef5833d69fadbf7a86db6dc3a2b18a067",
+        "copies": 1,
+        "jobs": [
+          {
+            "jobKey": "together",
+            "label": "All selected sizes",
+            "pages": [
+              1,
+              2,
+              3
+            ],
+            "layersOn": [],
+            "layersOff": [],
+            "sheets": 3
+          }
+        ]
+      }
+    }
+  ]
+}

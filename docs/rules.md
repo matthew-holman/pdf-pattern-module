@@ -1,0 +1,142 @@
+# Rules 1.x (normative)
+
+`RULES_VERSION = 1.0.0`. This file restates the specification's rules in the exact form
+the code implements. Where the spec left a choice open, the choice is marked **[D-n]**
+and explained in [decisions.md](decisions.md).
+
+## 1. Analysis (`analysePdf`)
+
+Steps run in order. Steps 1–3 stop analysis and return `{ ok: false, error }`.
+
+1. **Size limit.** `source.size > maxBytes` → `FILE_TOO_LARGE`, no bytes read.
+2. **Header.** The first 1,024 bytes (or the whole file if shorter) must contain
+   `%PDF-`, else `NOT_PDF`.
+3. **Open** through the `PdfReader`:
+   - user password required → `ENCRYPTED`
+   - parse failure → `DAMAGED` (also when a page or the layer data later fails to read)
+   - zero pages → `NO_PAGES`
+   - opens but encrypted with permissions (owner password only) → warning
+     `PERMISSIONS_RESTRICTED`
+4. **Hash.** SHA-256 over the whole file, in 4 MiB (4,194,304-byte) chunks, through
+   the reader's incremental hasher, concurrently with steps 5–7. Lowercase hex.
+5. **Page geometry**, per page:
+   - effective box = CropBox ∩ MediaBox (MediaBox if no CropBox) — reported by the reader
+   - `tenths = |box side in pt| × UserUnit × 254 / 72`, computed in that order
+   - `/Rotate` 90 or 270 (after normalising to 0–359) swaps width and height
+   - round once, half away from zero, to an integer of tenths of a mm
+6. **Size class**, per page, first match wins (values in tenths of mm):
+   - `OVERSIZE` — fits neither `w ≤ 8430 ∧ h ≤ 11910` nor `w ≤ 11910 ∧ h ≤ 8430`
+     (A0 841 × 1,189 mm + 2 mm per dimension **[D-4]**). Raises blocking
+     `PAGE_LARGER_THAN_A0 { pages }`.
+   - `HOME_PRINT` — `|w − W| ≤ 30 ∧ |h − H| ≤ 30` in either orientation, for
+     A4 (2100 × 2970) or Letter (2159 × 2794). Raises warning `HOME_PRINT_PAGES { pages }`.
+   - `A0_FIT` — otherwise.
+7. **Layers**, from the document's optional content properties:
+   - `layers` in `/OCGs` order; `layerId = "<num>R<gen>"` (e.g. `12R0`)
+   - `name` = decoded `/Name`, `String.prototype.normalize('NFC')`, nothing else changed
+   - `defaultVisible` from the default configuration (`/BaseState`, `/ON`, `/OFF`)
+   - `layerTree` from `/Order`; a nested array starting with a string becomes a group
+     with that label, otherwise label `null`. Entries that are not known OCGs are
+     dropped; empty groups are kept. No `/Order` → flat list of all layers **[D-7]**.
+   - no OCGs → warning `NO_LAYERS`, `layers = []`, `layerTree = []`
+
+Issue ordering is fixed: `blockingErrors = [PAGE_LARGER_THAN_A0]`;
+`warnings = [PERMISSIONS_RESTRICTED, HOME_PRINT_PAGES, NO_LAYERS]` (each present or not).
+`pages` lists are 1-based and ascending.
+
+Cancellation: `options.signal.aborted` is checked before opening, between pages and
+between hash chunks; an aborted analysis returns `{ ok: false, error: { code: 'ABORTED' } }`
+**[D-3]**. Progress: `onProgress({ phase: 'pages' | 'hash', done, total })`.
+
+OCMDs and per-page layer usage are not analysed in 1.x.
+
+## 2. Classification heuristic (`suggestClassification`)
+
+Normalise: NFC → lowercase → collapse runs of whitespace to one space → trim.
+Keyword rules match **whole words**: a keyword (or phrase) must not be preceded or
+followed by a Unicode letter or digit. Per layer, first match wins:
+
+1. **Group hint** — any ancestor group label contains a whole word from
+   `size, sizes, storlek, storlekar, str` → `size`.
+2. **Ignored** — name contains `tile, tiling, grid, a4, letter, print at home,
+   utskrift hemma` → `ignored`.
+3. **Shared** — name contains `text, info, legend, title, logo, label, notch, grain,
+   grainline, trådriktning, markering, all sizes, alla storlekar, test square,
+   kontrollruta` → `shared`.
+4. **Size** — strip one leading `size | storlek | taille | str | str.` (followed by
+   whitespace, a digit or end), then the remainder is entirely one of:
+   - letter size: `xxs 2xs xs s m l xl xxl 2xl xxxl 3xl xxxxl 4xl xxxxxl 5xl`
+   - integer 30–64 (adult) or 44–176 (child, cm)
+   - child pair `a/b` (spaces allowed around `/`), both 44–176
+   - letter or number + qualifier: cup `a`–`h` (one or two letters, e.g. `dd`),
+     optionally followed by `cup` or preceded by `cup`; or one of `tall, short, petite,
+     regular, long, curvy, plus`. Example: `38 c cup`, `38c`, `m tall` → `size`.
+5. Otherwise → `shared`.
+
+Output arrays keep the PDF's layer order. The heuristic is advisory; only the
+customer-confirmed classification is stored, so heuristic changes are patch bumps.
+
+## 3. Selection validation (`validateSelection`)
+
+Returns **every** failure, in this order (each code at most once, with offending
+`layerIds` in first-seen order):
+
+1. `MALFORMED_SELECTION` — the selection is not the documented JSON shape; nothing else
+   is checked **[D-5]**
+2. `FILE_NOT_ORDERABLE` — `facts.blockingErrors` non-empty
+3. `FACTS_OUTDATED` — major of `facts.rulesVersion` ≠ the rules' major
+4. Partition of `facts.layers` over size ∪ shared ∪ ignored:
+   `UNKNOWN_LAYER` (not in facts), `DUPLICATE_LAYER` (appears more than once across
+   the three arrays), `UNCLASSIFIED_LAYER` (in facts, in none)
+5. `NOT_A_SIZE_LAYER` — a selected id that is not in `sizeLayerIds`;
+   `DUPLICATE_LAYER` — a selected id listed twice (merged into the same code as 4)
+6. `NO_SIZE_SELECTED` — `sizeLayerIds` non-empty and no valid size selected
+7. `SPLIT_NEEDS_TWO_SIZES` — `per_size` with fewer than two distinct selected sizes
+   (this also rejects `per_size` on a file with no size layers)
+8. `COPIES_OUT_OF_RANGE` — `copies` not an integer in `1..maxCopies`
+   (`maxCopies` from the optional third argument; without it only `≥ 1` integer) **[D-2]**
+
+## 4. Pricing (`priceLine`)
+
+Only after validation passes (otherwise `{ ok: false, errors }`). All integers:
+
+```
+sheetsPerCopy = pageCount × (together ? 1 : selectedSizes)
+sheetsTotal   = sheetsPerCopy × copies
+subtotalOre   = sheetsTotal × pricePerSheetOre
+totalOre      = max(subtotalOre, minimumChargeOre)       minimumApplied = subtotal < minimum
+vatOre        = round_half_up(totalOre × rate / (10000 + rate))   rate = vatRateBasisPoints
+              = floor((2 × totalOre × rate + d) / (2 × d)),  d = 10000 + rate
+```
+
+The minimum applies once per print line, after copies. Shipping is not priced here.
+`PricingSettings` must hold non-negative safe integers (`maxCopies ≥ 1`); anything else
+is a caller bug and throws.
+
+## 5. Verification (`verifyFacts(stored, actual)`)
+
+1. `sha256` differs → `[{ field: 'sha256' }]`, stop.
+2. Same major **and** minor → compare `byteSize, pageCount, pages, layers, layerTree,
+   warnings, blockingErrors` exactly (canonical JSON) **[D-6]**.
+3. Same major, `actual` minor newer → compare only `pageCount`, the **set** of layer ids
+   (`field: 'layers'`, sorted id lists) and `blockingErrors`.
+4. Anything else (different major, `actual` older) → `[{ field: 'rulesVersion' }]` **[D-6]**.
+
+`verifyFacts(f, f)` is always `{ ok: true }`.
+
+## 6. Print planning (`planPrint`)
+
+Precondition: the selection is valid (callers validate or price first); violating it
+throws. Layer lists are in PDF layer order; jobs are in PDF order of their size layer.
+
+- `together`: one job `{ jobKey: 'together', label: 'All selected sizes',
+  layersOn: shared ∪ selected sizes, layersOff: everything else }`
+- `per_size`: one job per selected size `{ jobKey: layerId, label: layer name,
+  layersOn: shared ∪ {that size}, layersOff: everything else }`
+- every job: `pages = [1..pageCount]`, `sheets = pages.length`
+
+## 7. Print adapter
+
+Per job, the written PDF sets the default OC configuration to `/BaseState /OFF`,
+`/ON layersOn`, `/OFF layersOff`, removes `/Configs` and `/AS`, keeps only `pages`, then
+is reopened and its default visibility compared with the plan before printing.

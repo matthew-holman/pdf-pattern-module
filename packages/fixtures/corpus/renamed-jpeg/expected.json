@@ -1,0 +1,10 @@
+{
+  "analysis": {
+    "ok": false,
+    "error": {
+      "code": "NOT_PDF"
+    }
+  },
+  "classification": null,
+  "cases": []
+}

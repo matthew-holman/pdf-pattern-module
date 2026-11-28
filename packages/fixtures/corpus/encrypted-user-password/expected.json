@@ -1,0 +1,10 @@
+{
+  "analysis": {
+    "ok": false,
+    "error": {
+      "code": "ENCRYPTED"
+    }
+  },
+  "classification": null,
+  "cases": []
+}
