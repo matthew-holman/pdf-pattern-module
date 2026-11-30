@@ -1,0 +1,584 @@
+{
+  "review": {
+    "classification": "heuristic",
+    "reviewed": false
+  },
+  "analysis": {
+    "ok": true,
+    "facts": {
+      "rulesVersion": "1.1.0",
+      "sha256": "0466ddb6b09626c042df1c753bc19e6cdfe44960870747b2a126bc4347064fb0",
+      "byteSize": 276693,
+      "pageCount": 4,
+      "pages": [
+        {
+          "widthTenthMm": 8410,
+          "heightTenthMm": 11890,
+          "sizeClass": "A0_FIT"
+        },
+        {
+          "widthTenthMm": 8410,
+          "heightTenthMm": 11890,
+          "sizeClass": "A0_FIT"
+        },
+        {
+          "widthTenthMm": 8410,
+          "heightTenthMm": 11890,
+          "sizeClass": "A0_FIT"
+        },
+        {
+          "widthTenthMm": 8410,
+          "heightTenthMm": 11890,
+          "sizeClass": "A0_FIT"
+        }
+      ],
+      "layers": [
+        {
+          "layerId": "8R0",
+          "name": "All Sizes",
+          "defaultVisible": true,
+          "pages": [
+            1,
+            2,
+            3,
+            4
+          ]
+        },
+        {
+          "layerId": "9R0",
+          "name": "Size 24",
+          "defaultVisible": true,
+          "pages": [
+            1,
+            2,
+            3,
+            4
+          ]
+        },
+        {
+          "layerId": "10R0",
+          "name": "Size 22",
+          "defaultVisible": true,
+          "pages": [
+            1,
+            2,
+            3,
+            4
+          ]
+        },
+        {
+          "layerId": "11R0",
+          "name": "Size 20",
+          "defaultVisible": true,
+          "pages": [
+            1,
+            2,
+            3,
+            4
+          ]
+        },
+        {
+          "layerId": "12R0",
+          "name": "Size 18",
+          "defaultVisible": true,
+          "pages": [
+            1,
+            2,
+            3,
+            4
+          ]
+        },
+        {
+          "layerId": "13R0",
+          "name": "Size 16",
+          "defaultVisible": true,
+          "pages": [
+            1,
+            2,
+            3,
+            4
+          ]
+        },
+        {
+          "layerId": "14R0",
+          "name": "Size 14",
+          "defaultVisible": true,
+          "pages": [
+            1,
+            2,
+            3,
+            4
+          ]
+        },
+        {
+          "layerId": "15R0",
+          "name": "Size 12",
+          "defaultVisible": true,
+          "pages": [
+            1,
+            2,
+            3,
+            4
+          ]
+        },
+        {
+          "layerId": "16R0",
+          "name": "Size 10",
+          "defaultVisible": true,
+          "pages": [
+            1,
+            2,
+            3,
+            4
+          ]
+        },
+        {
+          "layerId": "17R0",
+          "name": "Size 8",
+          "defaultVisible": true,
+          "pages": [
+            1,
+            2,
+            3,
+            4
+          ]
+        },
+        {
+          "layerId": "18R0",
+          "name": "Size 6",
+          "defaultVisible": true,
+          "pages": [
+            1,
+            2,
+            3,
+            4
+          ]
+        },
+        {
+          "layerId": "19R0",
+          "name": "Size 4",
+          "defaultVisible": true,
+          "pages": [
+            1,
+            2,
+            3,
+            4
+          ]
+        },
+        {
+          "layerId": "20R0",
+          "name": "Size 2",
+          "defaultVisible": true,
+          "pages": [
+            1,
+            2,
+            3,
+            4
+          ]
+        },
+        {
+          "layerId": "21R0",
+          "name": "Size 0",
+          "defaultVisible": true,
+          "pages": [
+            1,
+            2,
+            3,
+            4
+          ]
+        }
+      ],
+      "layerTree": [
+        {
+          "kind": "layer",
+          "layerId": "21R0"
+        },
+        {
+          "kind": "layer",
+          "layerId": "20R0"
+        },
+        {
+          "kind": "layer",
+          "layerId": "19R0"
+        },
+        {
+          "kind": "layer",
+          "layerId": "18R0"
+        },
+        {
+          "kind": "layer",
+          "layerId": "17R0"
+        },
+        {
+          "kind": "layer",
+          "layerId": "16R0"
+        },
+        {
+          "kind": "layer",
+          "layerId": "15R0"
+        },
+        {
+          "kind": "layer",
+          "layerId": "14R0"
+        },
+        {
+          "kind": "layer",
+          "layerId": "13R0"
+        },
+        {
+          "kind": "layer",
+          "layerId": "12R0"
+        },
+        {
+          "kind": "layer",
+          "layerId": "11R0"
+        },
+        {
+          "kind": "layer",
+          "layerId": "10R0"
+        },
+        {
+          "kind": "layer",
+          "layerId": "9R0"
+        },
+        {
+          "kind": "layer",
+          "layerId": "8R0"
+        }
+      ],
+      "warnings": [],
+      "blockingErrors": []
+    }
+  },
+  "classification": {
+    "sizeLayerIds": [
+      "9R0",
+      "10R0",
+      "11R0",
+      "12R0",
+      "13R0",
+      "14R0",
+      "15R0",
+      "16R0",
+      "17R0",
+      "18R0",
+      "19R0",
+      "20R0",
+      "21R0"
+    ],
+    "sharedLayerIds": [
+      "8R0"
+    ],
+    "ignoredLayerIds": []
+  },
+  "cases": [
+    {
+      "selection": {
+        "uploadId": "fixture-SHOP_Chanterelle_Size0-24_4xA0-1",
+        "classification": {
+          "sizeLayerIds": [
+            "9R0",
+            "10R0",
+            "11R0",
+            "12R0",
+            "13R0",
+            "14R0",
+            "15R0",
+            "16R0",
+            "17R0",
+            "18R0",
+            "19R0",
+            "20R0",
+            "21R0"
+          ],
+          "sharedLayerIds": [
+            "8R0"
+          ],
+          "ignoredLayerIds": []
+        },
+        "selectedSizeLayerIds": [
+          "9R0"
+        ],
+        "sheetSplit": "together",
+        "copies": 1
+      },
+      "settings": {
+        "settingsVersion": 3,
+        "pricePerSheetOre": 8900,
+        "minimumChargeOre": 14900,
+        "maxCopies": 20,
+        "vatRateBasisPoints": 2500
+      },
+      "price": {
+        "ok": true,
+        "price": {
+          "rulesVersion": "1.1.0",
+          "settingsVersion": 3,
+          "sheetsPerCopy": 4,
+          "copies": 1,
+          "sheetsTotal": 4,
+          "pricePerSheetOre": 8900,
+          "subtotalOre": 35600,
+          "minimumApplied": false,
+          "totalOre": 35600,
+          "vatOre": 7120
+        }
+      },
+      "plan": {
+        "rulesVersion": "1.1.0",
+        "sha256": "0466ddb6b09626c042df1c753bc19e6cdfe44960870747b2a126bc4347064fb0",
+        "copies": 1,
+        "jobs": [
+          {
+            "jobKey": "together",
+            "label": "All selected sizes",
+            "pages": [
+              1,
+              2,
+              3,
+              4
+            ],
+            "layersOn": [
+              "8R0",
+              "9R0"
+            ],
+            "layersOff": [
+              "10R0",
+              "11R0",
+              "12R0",
+              "13R0",
+              "14R0",
+              "15R0",
+              "16R0",
+              "17R0",
+              "18R0",
+              "19R0",
+              "20R0",
+              "21R0"
+            ],
+            "sheets": 4
+          }
+        ]
+      }
+    },
+    {
+      "selection": {
+        "uploadId": "fixture-SHOP_Chanterelle_Size0-24_4xA0-2",
+        "classification": {
+          "sizeLayerIds": [
+            "9R0",
+            "10R0",
+            "11R0",
+            "12R0",
+            "13R0",
+            "14R0",
+            "15R0",
+            "16R0",
+            "17R0",
+            "18R0",
+            "19R0",
+            "20R0",
+            "21R0"
+          ],
+          "sharedLayerIds": [
+            "8R0"
+          ],
+          "ignoredLayerIds": []
+        },
+        "selectedSizeLayerIds": [
+          "9R0",
+          "10R0",
+          "11R0",
+          "12R0",
+          "13R0",
+          "14R0",
+          "15R0",
+          "16R0",
+          "17R0",
+          "18R0",
+          "19R0",
+          "20R0",
+          "21R0"
+        ],
+        "sheetSplit": "together",
+        "copies": 1
+      },
+      "settings": {
+        "settingsVersion": 3,
+        "pricePerSheetOre": 8900,
+        "minimumChargeOre": 14900,
+        "maxCopies": 20,
+        "vatRateBasisPoints": 2500
+      },
+      "price": {
+        "ok": true,
+        "price": {
+          "rulesVersion": "1.1.0",
+          "settingsVersion": 3,
+          "sheetsPerCopy": 4,
+          "copies": 1,
+          "sheetsTotal": 4,
+          "pricePerSheetOre": 8900,
+          "subtotalOre": 35600,
+          "minimumApplied": false,
+          "totalOre": 35600,
+          "vatOre": 7120
+        }
+      },
+      "plan": {
+        "rulesVersion": "1.1.0",
+        "sha256": "0466ddb6b09626c042df1c753bc19e6cdfe44960870747b2a126bc4347064fb0",
+        "copies": 1,
+        "jobs": [
+          {
+            "jobKey": "together",
+            "label": "All selected sizes",
+            "pages": [
+              1,
+              2,
+              3,
+              4
+            ],
+            "layersOn": [
+              "8R0",
+              "9R0",
+              "10R0",
+              "11R0",
+              "12R0",
+              "13R0",
+              "14R0",
+              "15R0",
+              "16R0",
+              "17R0",
+              "18R0",
+              "19R0",
+              "20R0",
+              "21R0"
+            ],
+            "layersOff": [],
+            "sheets": 4
+          }
+        ]
+      }
+    },
+    {
+      "selection": {
+        "uploadId": "fixture-SHOP_Chanterelle_Size0-24_4xA0-3",
+        "classification": {
+          "sizeLayerIds": [
+            "9R0",
+            "10R0",
+            "11R0",
+            "12R0",
+            "13R0",
+            "14R0",
+            "15R0",
+            "16R0",
+            "17R0",
+            "18R0",
+            "19R0",
+            "20R0",
+            "21R0"
+          ],
+          "sharedLayerIds": [
+            "8R0"
+          ],
+          "ignoredLayerIds": []
+        },
+        "selectedSizeLayerIds": [
+          "9R0",
+          "21R0"
+        ],
+        "sheetSplit": "per_size",
+        "copies": 2
+      },
+      "settings": {
+        "settingsVersion": 3,
+        "pricePerSheetOre": 8900,
+        "minimumChargeOre": 14900,
+        "maxCopies": 20,
+        "vatRateBasisPoints": 2500
+      },
+      "price": {
+        "ok": true,
+        "price": {
+          "rulesVersion": "1.1.0",
+          "settingsVersion": 3,
+          "sheetsPerCopy": 8,
+          "copies": 2,
+          "sheetsTotal": 16,
+          "pricePerSheetOre": 8900,
+          "subtotalOre": 142400,
+          "minimumApplied": false,
+          "totalOre": 142400,
+          "vatOre": 28480
+        }
+      },
+      "plan": {
+        "rulesVersion": "1.1.0",
+        "sha256": "0466ddb6b09626c042df1c753bc19e6cdfe44960870747b2a126bc4347064fb0",
+        "copies": 2,
+        "jobs": [
+          {
+            "jobKey": "9R0",
+            "label": "Size 24",
+            "pages": [
+              1,
+              2,
+              3,
+              4
+            ],
+            "layersOn": [
+              "8R0",
+              "9R0"
+            ],
+            "layersOff": [
+              "10R0",
+              "11R0",
+              "12R0",
+              "13R0",
+              "14R0",
+              "15R0",
+              "16R0",
+              "17R0",
+              "18R0",
+              "19R0",
+              "20R0",
+              "21R0"
+            ],
+            "sheets": 4
+          },
+          {
+            "jobKey": "21R0",
+            "label": "Size 0",
+            "pages": [
+              1,
+              2,
+              3,
+              4
+            ],
+            "layersOn": [
+              "8R0",
+              "21R0"
+            ],
+            "layersOff": [
+              "9R0",
+              "10R0",
+              "11R0",
+              "12R0",
+              "13R0",
+              "14R0",
+              "15R0",
+              "16R0",
+              "17R0",
+              "18R0",
+              "19R0",
+              "20R0"
+            ],
+            "sheets": 4
+          }
+        ]
+      }
+    }
+  ]
+}

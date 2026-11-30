@@ -1,14 +1,121 @@
-import { createSHA256 } from 'hash-wasm'
 import type { IncrementalHasher } from '@sewprinty/pattern-core'
 
-/** Incremental SHA-256 via hash-wasm (identical in browsers, Node and workerd). */
-export async function createSha256(): Promise<IncrementalHasher> {
-  const h = await createSHA256()
-  h.init()
-  return {
-    update: (bytes) => {
-      h.update(bytes)
-    },
-    digestHex: () => h.digest('hex'),
+/*
+ * Incremental SHA-256 (FIPS 180-4) in plain TypeScript. One implementation for every runtime:
+ * hash-wasm compiles WebAssembly at run time, which Cloudflare Workers forbid, and Web Crypto
+ * cannot hash incrementally (it would need the whole file in memory).
+ * Verified against node:crypto in packages/pdfjs/test/sha256.test.ts.
+ */
+
+const K = new Uint32Array([
+  0x428a2f98, 0x71374491, 0xb5c0fbcf, 0xe9b5dba5, 0x3956c25b, 0x59f111f1, 0x923f82a4, 0xab1c5ed5,
+  0xd807aa98, 0x12835b01, 0x243185be, 0x550c7dc3, 0x72be5d74, 0x80deb1fe, 0x9bdc06a7, 0xc19bf174,
+  0xe49b69c1, 0xefbe4786, 0x0fc19dc6, 0x240ca1cc, 0x2de92c6f, 0x4a7484aa, 0x5cb0a9dc, 0x76f988da,
+  0x983e5152, 0xa831c66d, 0xb00327c8, 0xbf597fc7, 0xc6e00bf3, 0xd5a79147, 0x06ca6351, 0x14292967,
+  0x27b70a85, 0x2e1b2138, 0x4d2c6dfc, 0x53380d13, 0x650a7354, 0x766a0abb, 0x81c2c92e, 0x92722c85,
+  0xa2bfe8a1, 0xa81a664b, 0xc24b8b70, 0xc76c51a3, 0xd192e819, 0xd6990624, 0xf40e3585, 0x106aa070,
+  0x19a4c116, 0x1e376c08, 0x2748774c, 0x34b0bcb5, 0x391c0cb3, 0x4ed8aa4a, 0x5b9cca4f, 0x682e6ff3,
+  0x748f82ee, 0x78a5636f, 0x84c87814, 0x8cc70208, 0x90befffa, 0xa4506ceb, 0xbef9a3f7, 0xc67178f2,
+])
+
+export class Sha256 implements IncrementalHasher {
+  private readonly h = new Uint32Array([
+    0x6a09e667, 0xbb67ae85, 0x3c6ef372, 0xa54ff53a, 0x510e527f, 0x9b05688c, 0x1f83d9ab, 0x5be0cd19,
+  ])
+  private readonly w = new Uint32Array(64)
+  private readonly block = new Uint8Array(64)
+  private blockLength = 0
+  /** Total bytes hashed; a Number is exact up to 2^53, far beyond any upload. */
+  private total = 0
+  private finished = false
+
+  update(bytes: Uint8Array): void {
+    if (this.finished) throw new Error('Sha256: update after digest')
+    this.total += bytes.length
+    let i = 0
+    if (this.blockLength > 0) {
+      const take = Math.min(64 - this.blockLength, bytes.length)
+      this.block.set(bytes.subarray(0, take), this.blockLength)
+      this.blockLength += take
+      i = take
+      if (this.blockLength < 64) return
+      this.compress(this.block, 0)
+      this.blockLength = 0
+    }
+    for (; i + 64 <= bytes.length; i += 64) this.compress(bytes, i)
+    if (i < bytes.length) {
+      this.block.set(bytes.subarray(i))
+      this.blockLength = bytes.length - i
+    }
   }
+
+  digestHex(): string {
+    if (!this.finished) {
+      const bitsHigh = Math.floor(this.total / 0x20000000) // total × 8, upper 32 bits
+      const bitsLow = (this.total * 8) >>> 0
+      const pad = new Uint8Array(this.blockLength < 56 ? 64 - this.blockLength : 128 - this.blockLength)
+      pad[0] = 0x80
+      const view = new DataView(pad.buffer)
+      view.setUint32(pad.length - 8, bitsHigh)
+      view.setUint32(pad.length - 4, bitsLow)
+      const total = this.total
+      this.update(pad)
+      this.total = total
+      this.finished = true
+    }
+    let hex = ''
+    for (const v of this.h) hex += v.toString(16).padStart(8, '0')
+    return hex
+  }
+
+  private compress(data: Uint8Array, offset: number): void {
+    // int32 arithmetic (| 0) throughout: V8 keeps these in registers; >>> 0 only on store.
+    const w = this.w
+    const H = this.h
+    for (let t = 0; t < 16; t++) {
+      const j = offset + (t << 2)
+      w[t] = (data[j]! << 24) | (data[j + 1]! << 16) | (data[j + 2]! << 8) | data[j + 3]!
+    }
+    for (let t = 16; t < 64; t++) {
+      const x = w[t - 15]! | 0
+      const y = w[t - 2]! | 0
+      const s0 = ((x >>> 7) | (x << 25)) ^ ((x >>> 18) | (x << 14)) ^ (x >>> 3)
+      const s1 = ((y >>> 17) | (y << 15)) ^ ((y >>> 19) | (y << 13)) ^ (y >>> 10)
+      w[t] = (w[t - 16]! + s0 + w[t - 7]! + s1) | 0
+    }
+    let a = H[0]! | 0
+    let b = H[1]! | 0
+    let c = H[2]! | 0
+    let d = H[3]! | 0
+    let e = H[4]! | 0
+    let f = H[5]! | 0
+    let g = H[6]! | 0
+    let h = H[7]! | 0
+    for (let t = 0; t < 64; t++) {
+      const S1 = ((e >>> 6) | (e << 26)) ^ ((e >>> 11) | (e << 21)) ^ ((e >>> 25) | (e << 7))
+      const t1 = (h + S1 + ((e & f) ^ (~e & g)) + K[t]! + w[t]!) | 0
+      const S0 = ((a >>> 2) | (a << 30)) ^ ((a >>> 13) | (a << 19)) ^ ((a >>> 22) | (a << 10))
+      const t2 = (S0 + ((a & b) ^ (a & c) ^ (b & c))) | 0
+      h = g
+      g = f
+      f = e
+      e = (d + t1) | 0
+      d = c
+      c = b
+      b = a
+      a = (t1 + t2) | 0
+    }
+    H[0] = H[0]! + a
+    H[1] = H[1]! + b
+    H[2] = H[2]! + c
+    H[3] = H[3]! + d
+    H[4] = H[4]! + e
+    H[5] = H[5]! + f
+    H[6] = H[6]! + g
+    H[7] = H[7]! + h
+  }
+}
+
+export async function createSha256(): Promise<IncrementalHasher> {
+  return new Sha256()
 }

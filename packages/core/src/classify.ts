@@ -48,7 +48,8 @@ const SHARED_RE = wordMatcher(SHARED_KEYWORDS)
 // ----- size names
 
 const LETTER = '(?:xxs|2xs|xs|s|m|l|xl|xxl|2xl|xxxl|3xl|xxxxl|4xl|xxxxxl|5xl)'
-const NUMBER = '(?:\\d{2,3})'
+/** No leading zeros except US "0" and "00". */
+const NUMBER = '(?:00|0|[1-9]\\d{0,2})'
 const CUP = '(?:[a-h]{1,2})'
 const FIT = '(?:tall|short|petite|regular|long|curvy|plus)'
 const QUALIFIER = `(?:${CUP}(?: ?cup)?|cup ?${CUP}|${FIT})`
@@ -57,12 +58,15 @@ const PREFIX_RE = /^(?:size|storlek|taille|str)(?:\.|(?=\s|\d|$))\s*/u
 const LETTER_RE = new RegExp(`^${LETTER}$`, 'u')
 const NUMBER_RE = new RegExp(`^${NUMBER}$`, 'u')
 const PAIR_RE = new RegExp(`^(${NUMBER}) ?/ ?(${NUMBER})$`, 'u')
+/** Letter-size range, e.g. `s-m`, `l–xl`, `xxs/xs` (added in 1.1.0). */
+const LETTER_RANGE_RE = new RegExp(`^${LETTER} ?[-\u2013/] ?${LETTER}$`, 'u')
 const LETTER_QUAL_RE = new RegExp(`^${LETTER} ${QUALIFIER}$`, 'u')
 const NUMBER_QUAL_RE = new RegExp(`^(${NUMBER}) ?${QUALIFIER}$`, 'u')
 
+const isUs = (n: number) => n >= 0 && n <= 24
 const isAdult = (n: number) => n >= 30 && n <= 64
 const isChild = (n: number) => n >= 44 && n <= 176
-const isSizeNumber = (n: number) => isAdult(n) || isChild(n)
+const isSizeNumber = (n: number) => isUs(n) || isAdult(n) || isChild(n)
 
 /** True when a normalised layer name is a pattern size (rule 4). */
 export function isSizeName(normalised: string): boolean {
@@ -72,6 +76,7 @@ export function isSizeName(normalised: string): boolean {
   if (NUMBER_RE.test(r)) return isSizeNumber(Number(r))
   const pair = PAIR_RE.exec(r)
   if (pair) return isChild(Number(pair[1])) && isChild(Number(pair[2]))
+  if (LETTER_RANGE_RE.test(r)) return true
   if (LETTER_QUAL_RE.test(r)) return true
   const nq = NUMBER_QUAL_RE.exec(r)
   if (nq) return isSizeNumber(Number(nq[1]))
@@ -108,7 +113,8 @@ export function suggestClassification(facts: PdfFacts): LayerClassification {
   const labels = ancestorLabels(facts.layerTree)
   const result: LayerClassification = { sizeLayerIds: [], sharedLayerIds: [], ignoredLayerIds: [] }
   for (const layer of facts.layers) {
-    const kind = classifyLayer(layer.name, labels.get(layer.layerId) ?? [])
+    // Rule 0 (1.1.0): a layer drawn on no page prints nothing, whatever its name.
+    const kind = layer.pages?.length === 0 ? 'ignored' : classifyLayer(layer.name, labels.get(layer.layerId) ?? [])
     if (kind === 'size') result.sizeLayerIds.push(layer.layerId)
     else if (kind === 'ignored') result.ignoredLayerIds.push(layer.layerId)
     else result.sharedLayerIds.push(layer.layerId)

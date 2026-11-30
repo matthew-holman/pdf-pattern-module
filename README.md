@@ -6,9 +6,9 @@ and Node.
 
 ```ts
 import { analysePdf, suggestClassification, priceLine, planPrint } from '@sewprinty/pattern-core'
-import { createPdfjsReader, byteSourceFromBlob } from '@sewprinty/pattern-pdfjs'
+import { createPdfjsReader, fileByteSource } from '@sewprinty/pattern-pdfjs'
 
-const result = await analysePdf(byteSourceFromBlob(file), createPdfjsReader(), { maxBytes })
+const result = await analysePdf(fileByteSource(file), createPdfjsReader(), { maxBytes })
 if (result.ok) {
   const suggestion = suggestClassification(result.facts)        // customer confirms/corrects
   const price = priceLine(result.facts, selection, settings)   // validates first

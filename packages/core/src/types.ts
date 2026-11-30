@@ -10,7 +10,7 @@ export type RulesVersion = `${number}.${number}.${number}`
 // ---------------------------------------------------------------- codes
 
 export type BlockingCode = 'PAGE_LARGER_THAN_A0'
-export type WarningCode = 'HOME_PRINT_PAGES' | 'NO_LAYERS' | 'PERMISSIONS_RESTRICTED'
+export type WarningCode = 'HOME_PRINT_PAGES' | 'NO_LAYERS' | 'PERMISSIONS_RESTRICTED' | 'UNUSED_LAYERS'
 /** Codes that can appear inside `PdfFacts.warnings` / `PdfFacts.blockingErrors`. */
 export type IssueCode = BlockingCode | WarningCode
 
@@ -31,6 +31,7 @@ export type SelectionErrorCode =
   | 'DUPLICATE_LAYER'
   | 'UNCLASSIFIED_LAYER'
   | 'NOT_A_SIZE_LAYER'
+  | 'SIZE_LAYER_UNUSED'
   | 'NO_SIZE_SELECTED'
   | 'SPLIT_NEEDS_TWO_SIZES'
   | 'COPIES_OUT_OF_RANGE'
@@ -70,6 +71,12 @@ export interface LayerFacts {
   /** As stored in the PDF, NFC-normalised. */
   name: string
   defaultVisible: boolean
+  /**
+   * Since rules 1.1.0: the 1-based pages, ascending, whose content draws anything in this
+   * layer (directly, inside forms or images, or on printable annotations; an OCMD counts
+   * for every group it names). `[]` = drawn on no page. Absent in facts from rules 1.0.x.
+   */
+  pages?: number[]
 }
 
 export type LayerTreeNode =

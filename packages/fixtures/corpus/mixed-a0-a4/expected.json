@@ -1,8 +1,12 @@
 {
+  "review": {
+    "classification": "confirmed",
+    "reviewed": true
+  },
   "analysis": {
     "ok": true,
     "facts": {
-      "rulesVersion": "1.0.0",
+      "rulesVersion": "1.1.0",
       "sha256": "37d3950775b96c50676cb91071a79230c89e42dc14c5319f82d1f58c461c2fe1",
       "byteSize": 2389,
       "pageCount": 3,
@@ -27,22 +31,42 @@
         {
           "layerId": "6R0",
           "name": "36",
-          "defaultVisible": true
+          "defaultVisible": true,
+          "pages": [
+            1,
+            2,
+            3
+          ]
         },
         {
           "layerId": "7R0",
           "name": "38",
-          "defaultVisible": true
+          "defaultVisible": true,
+          "pages": [
+            1,
+            2,
+            3
+          ]
         },
         {
           "layerId": "8R0",
           "name": "40",
-          "defaultVisible": true
+          "defaultVisible": true,
+          "pages": [
+            1,
+            2,
+            3
+          ]
         },
         {
           "layerId": "9R0",
           "name": "Title",
-          "defaultVisible": true
+          "defaultVisible": true,
+          "pages": [
+            1,
+            2,
+            3
+          ]
         }
       ],
       "layerTree": [
@@ -118,7 +142,7 @@
       "price": {
         "ok": true,
         "price": {
-          "rulesVersion": "1.0.0",
+          "rulesVersion": "1.1.0",
           "settingsVersion": 3,
           "sheetsPerCopy": 6,
           "copies": 1,
@@ -131,7 +155,7 @@
         }
       },
       "plan": {
-        "rulesVersion": "1.0.0",
+        "rulesVersion": "1.1.0",
         "sha256": "37d3950775b96c50676cb91071a79230c89e42dc14c5319f82d1f58c461c2fe1",
         "copies": 1,
         "jobs": [

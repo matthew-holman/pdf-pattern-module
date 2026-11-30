@@ -1,8 +1,12 @@
 {
+  "review": {
+    "classification": "confirmed",
+    "reviewed": true
+  },
   "analysis": {
     "ok": true,
     "facts": {
-      "rulesVersion": "1.0.0",
+      "rulesVersion": "1.1.0",
       "sha256": "d66800cfe2de5934fcff37f9b99e0dc16eec3d911721548848f21d2eac71e1a5",
       "byteSize": 3038,
       "pageCount": 1,
@@ -17,67 +21,106 @@
         {
           "layerId": "4R0",
           "name": "Size XS",
-          "defaultVisible": true
+          "defaultVisible": true,
+          "pages": [
+            1
+          ]
         },
         {
           "layerId": "5R0",
           "name": "S",
-          "defaultVisible": true
+          "defaultVisible": true,
+          "pages": [
+            1
+          ]
         },
         {
           "layerId": "6R0",
           "name": "M",
-          "defaultVisible": true
+          "defaultVisible": true,
+          "pages": [
+            1
+          ]
         },
         {
           "layerId": "7R0",
           "name": "2XL",
-          "defaultVisible": true
+          "defaultVisible": true,
+          "pages": [
+            1
+          ]
         },
         {
           "layerId": "8R0",
           "name": "38 C cup",
-          "defaultVisible": true
+          "defaultVisible": true,
+          "pages": [
+            1
+          ]
         },
         {
           "layerId": "9R0",
           "name": "M tall",
-          "defaultVisible": true
+          "defaultVisible": true,
+          "pages": [
+            1
+          ]
         },
         {
           "layerId": "10R0",
           "name": "str. 98/104",
-          "defaultVisible": true
+          "defaultVisible": true,
+          "pages": [
+            1
+          ]
         },
         {
           "layerId": "11R0",
           "name": "Notches",
-          "defaultVisible": true
+          "defaultVisible": true,
+          "pages": [
+            1
+          ]
         },
         {
           "layerId": "12R0",
           "name": "Trådriktning",
-          "defaultVisible": true
+          "defaultVisible": true,
+          "pages": [
+            1
+          ]
         },
         {
           "layerId": "13R0",
           "name": "Context notes",
-          "defaultVisible": true
+          "defaultVisible": true,
+          "pages": [
+            1
+          ]
         },
         {
           "layerId": "14R0",
           "name": "Print at home tiles",
-          "defaultVisible": false
+          "defaultVisible": false,
+          "pages": [
+            1
+          ]
         },
         {
           "layerId": "15R0",
           "name": "Storlek 40",
-          "defaultVisible": true
+          "defaultVisible": true,
+          "pages": [
+            1
+          ]
         },
         {
           "layerId": "16R0",
           "name": "Mélange  notes",
-          "defaultVisible": true
+          "defaultVisible": true,
+          "pages": [
+            1
+          ]
         }
       ],
       "layerTree": [
@@ -200,7 +243,7 @@
       "price": {
         "ok": true,
         "price": {
-          "rulesVersion": "1.0.0",
+          "rulesVersion": "1.1.0",
           "settingsVersion": 3,
           "sheetsPerCopy": 1,
           "copies": 1,
@@ -213,7 +256,7 @@
         }
       },
       "plan": {
-        "rulesVersion": "1.0.0",
+        "rulesVersion": "1.1.0",
         "sha256": "d66800cfe2de5934fcff37f9b99e0dc16eec3d911721548848f21d2eac71e1a5",
         "copies": 1,
         "jobs": [
@@ -286,7 +329,7 @@
       "price": {
         "ok": true,
         "price": {
-          "rulesVersion": "1.0.0",
+          "rulesVersion": "1.1.0",
           "settingsVersion": 3,
           "sheetsPerCopy": 2,
           "copies": 3,
@@ -299,7 +342,7 @@
         }
       },
       "plan": {
-        "rulesVersion": "1.0.0",
+        "rulesVersion": "1.1.0",
         "sha256": "d66800cfe2de5934fcff37f9b99e0dc16eec3d911721548848f21d2eac71e1a5",
         "copies": 3,
         "jobs": [

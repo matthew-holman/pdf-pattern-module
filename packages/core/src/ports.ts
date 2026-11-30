@@ -71,6 +71,12 @@ export interface OpenedPdf {
   readonly permissionsRestricted: boolean
   /** 1-based page number. Rejects on a parse failure (→ DAMAGED). */
   getPageGeometry(pageNumber: number): Promise<RawPageGeometry>
+  /**
+   * The optional content groups this page's content refers to: marked content (also inside
+   * form XObjects), XObjects with /OC, printable annotations with /OC; for an OCMD, every
+   * group it names. Any order, duplicates allowed. Rejects on a parse failure (→ DAMAGED).
+   */
+  getLayerUsage(pageNumber: number): Promise<RawOcgRef[]>
   /** null when the document has no optional content. Rejects → DAMAGED. */
   getOptionalContent(): Promise<RawOptionalContent | null>
   close(): Promise<void>

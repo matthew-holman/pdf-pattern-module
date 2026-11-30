@@ -1,0 +1,301 @@
+{
+  "review": {
+    "classification": "confirmed",
+    "reviewed": true
+  },
+  "analysis": {
+    "ok": true,
+    "facts": {
+      "rulesVersion": "1.1.0",
+      "sha256": "c126e17a1eecfd0858ee060241cdc310ec8261790d81c6dc0708f0ac83cd0efc",
+      "byteSize": 2700,
+      "pageCount": 3,
+      "pages": [
+        {
+          "widthTenthMm": 8410,
+          "heightTenthMm": 11890,
+          "sizeClass": "A0_FIT"
+        },
+        {
+          "widthTenthMm": 8410,
+          "heightTenthMm": 11890,
+          "sizeClass": "A0_FIT"
+        },
+        {
+          "widthTenthMm": 8410,
+          "heightTenthMm": 11890,
+          "sizeClass": "A0_FIT"
+        }
+      ],
+      "layers": [
+        {
+          "layerId": "6R0",
+          "name": "S",
+          "defaultVisible": true,
+          "pages": [
+            1,
+            2
+          ]
+        },
+        {
+          "layerId": "7R0",
+          "name": "M",
+          "defaultVisible": true,
+          "pages": [
+            3
+          ]
+        },
+        {
+          "layerId": "8R0",
+          "name": "Notes",
+          "defaultVisible": true,
+          "pages": [
+            1,
+            2,
+            3
+          ]
+        },
+        {
+          "layerId": "9R0",
+          "name": "Grain",
+          "defaultVisible": true,
+          "pages": [
+            2
+          ]
+        },
+        {
+          "layerId": "10R0",
+          "name": "Legend",
+          "defaultVisible": true,
+          "pages": [
+            1
+          ]
+        },
+        {
+          "layerId": "11R0",
+          "name": "Old S",
+          "defaultVisible": true,
+          "pages": []
+        }
+      ],
+      "layerTree": [
+        {
+          "kind": "layer",
+          "layerId": "6R0"
+        },
+        {
+          "kind": "layer",
+          "layerId": "7R0"
+        },
+        {
+          "kind": "layer",
+          "layerId": "8R0"
+        },
+        {
+          "kind": "layer",
+          "layerId": "9R0"
+        },
+        {
+          "kind": "layer",
+          "layerId": "10R0"
+        },
+        {
+          "kind": "layer",
+          "layerId": "11R0"
+        }
+      ],
+      "warnings": [
+        {
+          "code": "UNUSED_LAYERS",
+          "layerIds": [
+            "11R0"
+          ]
+        }
+      ],
+      "blockingErrors": []
+    }
+  },
+  "classification": {
+    "sizeLayerIds": [
+      "6R0",
+      "7R0"
+    ],
+    "sharedLayerIds": [
+      "8R0",
+      "9R0",
+      "10R0"
+    ],
+    "ignoredLayerIds": [
+      "11R0"
+    ]
+  },
+  "cases": [
+    {
+      "selection": {
+        "uploadId": "fixture-layer-page-usage-1",
+        "classification": {
+          "sizeLayerIds": [
+            "6R0",
+            "7R0"
+          ],
+          "sharedLayerIds": [
+            "8R0",
+            "9R0",
+            "10R0"
+          ],
+          "ignoredLayerIds": [
+            "11R0"
+          ]
+        },
+        "selectedSizeLayerIds": [
+          "6R0",
+          "7R0"
+        ],
+        "sheetSplit": "per_size",
+        "copies": 1
+      },
+      "settings": {
+        "settingsVersion": 3,
+        "pricePerSheetOre": 8900,
+        "minimumChargeOre": 14900,
+        "maxCopies": 20,
+        "vatRateBasisPoints": 2500
+      },
+      "price": {
+        "ok": true,
+        "price": {
+          "rulesVersion": "1.1.0",
+          "settingsVersion": 3,
+          "sheetsPerCopy": 6,
+          "copies": 1,
+          "sheetsTotal": 6,
+          "pricePerSheetOre": 8900,
+          "subtotalOre": 53400,
+          "minimumApplied": false,
+          "totalOre": 53400,
+          "vatOre": 10680
+        }
+      },
+      "plan": {
+        "rulesVersion": "1.1.0",
+        "sha256": "c126e17a1eecfd0858ee060241cdc310ec8261790d81c6dc0708f0ac83cd0efc",
+        "copies": 1,
+        "jobs": [
+          {
+            "jobKey": "6R0",
+            "label": "S",
+            "pages": [
+              1,
+              2,
+              3
+            ],
+            "layersOn": [
+              "6R0",
+              "8R0",
+              "9R0",
+              "10R0"
+            ],
+            "layersOff": [
+              "7R0",
+              "11R0"
+            ],
+            "sheets": 3
+          },
+          {
+            "jobKey": "7R0",
+            "label": "M",
+            "pages": [
+              1,
+              2,
+              3
+            ],
+            "layersOn": [
+              "7R0",
+              "8R0",
+              "9R0",
+              "10R0"
+            ],
+            "layersOff": [
+              "6R0",
+              "11R0"
+            ],
+            "sheets": 3
+          }
+        ]
+      }
+    },
+    {
+      "selection": {
+        "uploadId": "fixture-layer-page-usage-2",
+        "classification": {
+          "sizeLayerIds": [
+            "6R0",
+            "7R0"
+          ],
+          "sharedLayerIds": [
+            "8R0",
+            "9R0",
+            "10R0"
+          ],
+          "ignoredLayerIds": [
+            "11R0"
+          ]
+        },
+        "selectedSizeLayerIds": [
+          "6R0"
+        ],
+        "sheetSplit": "together",
+        "copies": 2
+      },
+      "settings": {
+        "settingsVersion": 3,
+        "pricePerSheetOre": 8900,
+        "minimumChargeOre": 14900,
+        "maxCopies": 20,
+        "vatRateBasisPoints": 2500
+      },
+      "price": {
+        "ok": true,
+        "price": {
+          "rulesVersion": "1.1.0",
+          "settingsVersion": 3,
+          "sheetsPerCopy": 3,
+          "copies": 2,
+          "sheetsTotal": 6,
+          "pricePerSheetOre": 8900,
+          "subtotalOre": 53400,
+          "minimumApplied": false,
+          "totalOre": 53400,
+          "vatOre": 10680
+        }
+      },
+      "plan": {
+        "rulesVersion": "1.1.0",
+        "sha256": "c126e17a1eecfd0858ee060241cdc310ec8261790d81c6dc0708f0ac83cd0efc",
+        "copies": 2,
+        "jobs": [
+          {
+            "jobKey": "together",
+            "label": "All selected sizes",
+            "pages": [
+              1,
+              2,
+              3
+            ],
+            "layersOn": [
+              "6R0",
+              "8R0",
+              "9R0",
+              "10R0"
+            ],
+            "layersOff": [
+              "7R0",
+              "11R0"
+            ],
+            "sheets": 3
+          }
+        ]
+      }
+    }
+  ]
+}

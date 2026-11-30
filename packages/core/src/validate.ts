@@ -90,6 +90,10 @@ export function validateSelection(
   }
   const validSelected = [...selected].filter((id) => sizes.has(id))
 
+  // A selected size must be drawn on some page (facts from 1.1.0 on; older facts have no pages).
+  const unusedLayers = new Set(facts.layers.filter((l) => l.pages?.length === 0).map((l) => l.layerId))
+  for (const id of validSelected) if (unusedLayers.has(id)) errors.add('SIZE_LAYER_UNUSED', id)
+
   // At least one size when the file has size layers.
   if (sizes.size > 0 && validSelected.length === 0) errors.add('NO_SIZE_SELECTED')
 

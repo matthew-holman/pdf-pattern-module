@@ -1,6 +1,6 @@
 # Rules 1.x (normative)
 
-`RULES_VERSION = 1.0.0`. This file restates the specification's rules in the exact form
+`RULES_VERSION = 1.1.0`. This file restates the specification's rules in the exact form
 the code implements. Where the spec left a choice open, the choice is marked **[D-n]**
 and explained in [decisions.md](decisions.md).
 
@@ -35,26 +35,35 @@ Steps run in order. Steps 1–3 stop analysis and return `{ ok: false, error }`.
    - `layers` in `/OCGs` order; `layerId = "<num>R<gen>"` (e.g. `12R0`)
    - `name` = decoded `/Name`, `String.prototype.normalize('NFC')`, nothing else changed
    - `defaultVisible` from the default configuration (`/BaseState`, `/ON`, `/OFF`)
+   - `pages` (since 1.1.0): the pages, ascending, whose `print` content uses the layer —
+     marked content (also inside form XObjects), XObjects with their own `/OC`, printable
+     annotations with `/OC`; an OCMD counts for every group it names (including in a
+     `/VE` expression). Being listed in a page's resources is not use. `[]` = drawn on no
+     page (e.g. a stale copy Illustrator left behind) → warning `UNUSED_LAYERS { layerIds }`
    - `layerTree` from `/Order`; a nested array starting with a string becomes a group
      with that label, otherwise label `null`. Entries that are not known OCGs are
      dropped; empty groups are kept. No `/Order` → flat list of all layers **[D-7]**.
    - no OCGs → warning `NO_LAYERS`, `layers = []`, `layerTree = []`
 
 Issue ordering is fixed: `blockingErrors = [PAGE_LARGER_THAN_A0]`;
-`warnings = [PERMISSIONS_RESTRICTED, HOME_PRINT_PAGES, NO_LAYERS]` (each present or not).
+`warnings = [PERMISSIONS_RESTRICTED, HOME_PRINT_PAGES, NO_LAYERS, UNUSED_LAYERS]` (each present or not).
 `pages` lists are 1-based and ascending.
 
 Cancellation: `options.signal.aborted` is checked before opening, between pages and
 between hash chunks; an aborted analysis returns `{ ok: false, error: { code: 'ABORTED' } }`
 **[D-3]**. Progress: `onProgress({ phase: 'pages' | 'hash', done, total })`.
 
-OCMDs and per-page layer usage are not analysed in 1.x.
+Page usage is recorded but does not change pricing in 1.x: a selected size is still
+charged for every page (counting sheets by usage would be a major change).
 
 ## 2. Classification heuristic (`suggestClassification`)
 
 Normalise: NFC → lowercase → collapse runs of whitespace to one space → trim.
 Keyword rules match **whole words**: a keyword (or phrase) must not be preceded or
 followed by a Unicode letter or digit. Per layer, first match wins:
+
+0. **Unused** (1.1.0) — `pages` is `[]` → `ignored`, whatever the name. Facts from 1.0.x
+   have no `pages` and skip this rule.
 
 1. **Group hint** — any ancestor group label contains a whole word from
    `size, sizes, storlek, storlekar, str` → `size`.
@@ -66,8 +75,11 @@ followed by a Unicode letter or digit. Per layer, first match wins:
 4. **Size** — strip one leading `size | storlek | taille | str | str.` (followed by
    whitespace, a digit or end), then the remainder is entirely one of:
    - letter size: `xxs 2xs xs s m l xl xxl 2xl xxxl 3xl xxxxl 4xl xxxxxl 5xl`
-   - integer 30–64 (adult) or 44–176 (child, cm)
+   - integer 0–24 (US women's, plus `00`; added in 1.1.0), 30–64 (adult) or 44–176
+     (child, cm); no leading zeros otherwise (`007` is not a size)
    - child pair `a/b` (spaces allowed around `/`), both 44–176
+   - letter-size range `a-b`, `a–b` or `a/b` of two letter sizes, e.g. `s-m`, `l-xl`,
+     `xxs-xs` (spaces allowed around the separator; added in 1.1.0)
    - letter or number + qualifier: cup `a`–`h` (one or two letters, e.g. `dd`),
      optionally followed by `cup` or preceded by `cup`; or one of `tall, short, petite,
      regular, long, curvy, plus`. Example: `38 c cup`, `38c`, `m tall` → `size`.
@@ -89,6 +101,8 @@ Returns **every** failure, in this order (each code at most once, with offending
    `UNKNOWN_LAYER` (not in facts), `DUPLICATE_LAYER` (appears more than once across
    the three arrays), `UNCLASSIFIED_LAYER` (in facts, in none)
 5. `NOT_A_SIZE_LAYER` — a selected id that is not in `sizeLayerIds`;
+   `SIZE_LAYER_UNUSED` (1.1.0) — a selected size whose `pages` is `[]` (it would print
+   nothing; 1.0.x facts have no `pages` and skip this);
    `DUPLICATE_LAYER` — a selected id listed twice (merged into the same code as 4)
 6. `NO_SIZE_SELECTED` — `sizeLayerIds` non-empty and no valid size selected
 7. `SPLIT_NEEDS_TWO_SIZES` — `per_size` with fewer than two distinct selected sizes

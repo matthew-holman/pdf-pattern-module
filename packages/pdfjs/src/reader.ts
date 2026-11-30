@@ -11,14 +11,25 @@ import type {
 } from '@sewprinty/pattern-core'
 import { createSha256 } from './sha256.js'
 
-/** The slice of the pdfjs-dist module this adapter uses (legacy or modern build). */
-export type PdfjsModule = Pick<typeof import('pdfjs-dist'), 'getDocument' | 'PDFDataRangeTransport' | 'VerbosityLevel'>
+type PdfjsModule = Pick<typeof import('pdfjs-dist'), 'getDocument' | 'PDFDataRangeTransport' | 'VerbosityLevel' | 'OPS'>
 
-export interface PdfjsReaderOptions {
-  /** Injected pdf.js build. Default: `pdfjs-dist/legacy/build/pdf.mjs` (Node, fake worker). */
-  pdfjs?: PdfjsModule | (() => Promise<PdfjsModule>)
-  /** Range request size. pdf.js default is 64 KiB. */
-  rangeChunkSize?: number
+/** Range request size (pdf.js's default). Changing it must not change any output. */
+const RANGE_CHUNK_BYTES = 65536
+
+let pdfjsPromise: Promise<PdfjsModule> | null = null
+
+/**
+ * The one pdf.js setup for every runtime: the legacy build (widest browser support, runs on
+ * Node 20.12 and in workerd), parsing in the calling thread. Importing the worker module
+ * sets `globalThis.pdfjsWorker`, which makes pdf.js use it in-thread instead of spawning a
+ * Worker — in Node, inside a browser Web Worker and in workerd alike.
+ */
+function loadPdfjs(): Promise<PdfjsModule> {
+  pdfjsPromise ??= Promise.all([
+    import('pdfjs-dist/legacy/build/pdf.mjs'),
+    import('pdfjs-dist/legacy/build/pdf.worker.mjs'),
+  ]).then(([pdfjs]) => pdfjs as unknown as PdfjsModule)
+  return pdfjsPromise
 }
 
 const ID_RE = /^(\d+)R(\d*)$/
@@ -55,25 +66,44 @@ function stripHiddenBucket(order: PdfjsOrder): PdfjsOrder {
   return last !== undefined && typeof last !== 'string' && last.name === null ? order.slice(0, -1) : order
 }
 
+/**
+ * Group ids in one marked-content OC operand as pdf.js reports it:
+ * `{type:'OCG', id}`, `{type:'OCMD', id}`, `{type:'OCMD', ids}` or
+ * `{type:'OCMD', expression}` (a nested /VE array of operator names and ids).
+ */
+export function ocOperandIds(data: unknown): string[] {
+  if (data === null || typeof data !== 'object') return []
+  const d = data as { id?: unknown; ids?: unknown; expression?: unknown }
+  const out: string[] = []
+  if (typeof d.id === 'string') out.push(d.id)
+  if (Array.isArray(d.ids)) for (const x of d.ids) if (typeof x === 'string') out.push(x)
+  const walk = (e: unknown): void => {
+    if (Array.isArray(e)) e.forEach(walk)
+    else if (typeof e === 'string' && ID_RE.test(e)) out.push(e)
+  }
+  walk(d.expression)
+  return out
+}
+
 function isPasswordError(e: unknown): boolean {
   return typeof e === 'object' && e !== null && (e as { name?: string }).name === 'PasswordException'
 }
 
-export function createPdfjsReader(options: PdfjsReaderOptions = {}): PdfReader {
-  let modulePromise: Promise<PdfjsModule> | null = null
-  const loadPdfjs = (): Promise<PdfjsModule> => {
-    if (!modulePromise) {
-      const p = options.pdfjs
-      modulePromise =
-        typeof p === 'function'
-          ? p()
-          : p
-            ? Promise.resolve(p)
-            : (import('pdfjs-dist/legacy/build/pdf.mjs') as Promise<PdfjsModule>)
-    }
-    return modulePromise
-  }
+/**
+ * The PdfReader over pdf.js. It takes no options on purpose: everything that could change
+ * the facts (the pdf.js build, eval off, no font loading, ranged reads) is fixed here, so
+ * the storefront, the print app and the parity runners all analyse the same way.
+ *
+ * In a Web Worker, loading pdf.js's worker module makes it post one message of its own to
+ * the page, `{ sourceName: 'worker', targetName: 'main', action: 'ready' }`, and listen on
+ * `self` for messages addressed to it. Tag your own messages and ignore that one.
+ */
+export function createPdfjsReader(): PdfReader {
+  return createReaderWithChunkSize(RANGE_CHUNK_BYTES)
+}
 
+/** @internal Tests only: proves the range chunk size does not change any output. */
+export function createReaderWithChunkSize(rangeChunkSize: number): PdfReader {
   return {
     createSha256,
 
@@ -82,7 +112,7 @@ export function createPdfjsReader(options: PdfjsReaderOptions = {}): PdfReader {
       let readFailed = false
 
       // Feed pdf.js through ranged reads so only the parts it needs are loaded.
-      const initialLength = Math.min(source.size, options.rangeChunkSize ?? 65536)
+      const initialLength = Math.min(source.size, rangeChunkSize)
       // pdf.js transfers (detaches) the buffers it receives, so it always gets its own copy;
       // a ByteSource may return views over memory it still owns.
       const initialData = (await source.read(0, initialLength)).slice()
@@ -102,7 +132,7 @@ export function createPdfjsReader(options: PdfjsReaderOptions = {}): PdfReader {
       const task = pdfjs.getDocument({
         range: transport,
         length: source.size,
-        rangeChunkSize: options.rangeChunkSize ?? 65536,
+        rangeChunkSize,
         disableAutoFetch: true,
         disableStream: true,
         isEvalSupported: false,
@@ -138,6 +168,24 @@ export function createPdfjsReader(options: PdfjsReaderOptions = {}): PdfReader {
           const geometry = { box: [x1, y1, x2, y2] as const, rotate: page.rotate, userUnit: page.userUnit }
           page.cleanup()
           return geometry
+        },
+
+        async getLayerUsage(pageNumber) {
+          // The 'print' operator list: page content, forms, images and printable annotations.
+          const page = await pdf.getPage(pageNumber)
+          const ops = await page.getOperatorList({ intent: 'print' })
+          const refs: RawOcgRef[] = []
+          ops.fnArray.forEach((fn, i) => {
+            if (fn !== pdfjs.OPS.beginMarkedContentProps) return
+            const args = ops.argsArray[i] as unknown[] | undefined
+            if (args?.[0] !== 'OC') return
+            for (const id of ocOperandIds(args[1])) {
+              const ref = parsePdfjsRef(id)
+              if (ref) refs.push(ref)
+            }
+          })
+          page.cleanup()
+          return refs
         },
 
         async getOptionalContent(): Promise<RawOptionalContent | null> {

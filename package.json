@@ -11,14 +11,18 @@
   },
   "scripts": {
     "test": "vitest run",
-    "typecheck": "tsc -b packages/core packages/pdfjs packages/print packages/browser && tsc -p tsconfig.tests.json",
-    "build": "tsc -b packages/core packages/pdfjs packages/print packages/browser",
+    "typecheck": "tsc -b packages/core packages/pdfjs packages/print && tsc -p tsconfig.tests.json",
+    "build": "tsc -b packages/core packages/pdfjs packages/print",
     "fixtures": "tsx --conditions=source packages/fixtures/scripts/generate.ts",
-    "parity": "tsx --conditions=source tools/parity/run-node.ts"
+    "parity": "tsx --conditions=source tools/parity/run.ts",
+    "fixtures:record": "tsx --conditions=source packages/fixtures/scripts/record.ts"
   },
   "devDependencies": {
     "@types/node": "^20.19.0",
+    "esbuild": "0.28.2",
     "fast-check": "^4.4.0",
+    "miniflare": "3.20250718.3",
+    "playwright": "1.65.1",
     "tsx": "^4.20.0",
     "typescript": "~5.9.3",
     "vitest": "~3.2.4"

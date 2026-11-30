@@ -1,4 +1,8 @@
 {
+  "review": {
+    "classification": "confirmed",
+    "reviewed": true
+  },
   "analysis": {
     "ok": false,
     "error": {

@@ -1,7 +1,7 @@
 import type { RulesVersion } from './types.js'
 
 /** The rules this build implements. See docs/rules.md and CHANGELOG.md. */
-export const RULES_VERSION: RulesVersion = '1.0.0'
+export const RULES_VERSION: RulesVersion = '1.1.0'
 
 export interface ParsedVersion {
   major: number

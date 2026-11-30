@@ -1,8 +1,12 @@
 {
+  "review": {
+    "classification": "confirmed",
+    "reviewed": true
+  },
   "analysis": {
     "ok": true,
     "facts": {
-      "rulesVersion": "1.0.0",
+      "rulesVersion": "1.1.0",
       "sha256": "4c5abf7ff1f88770c6e3efcd02cd9f22214f6d38dbad657b833524bfc9560139",
       "byteSize": 389,
       "pageCount": 1,
@@ -51,7 +55,7 @@
       "price": {
         "ok": true,
         "price": {
-          "rulesVersion": "1.0.0",
+          "rulesVersion": "1.1.0",
           "settingsVersion": 3,
           "sheetsPerCopy": 1,
           "copies": 2,
@@ -64,7 +68,7 @@
         }
       },
       "plan": {
-        "rulesVersion": "1.0.0",
+        "rulesVersion": "1.1.0",
         "sha256": "4c5abf7ff1f88770c6e3efcd02cd9f22214f6d38dbad657b833524bfc9560139",
         "copies": 2,
         "jobs": [

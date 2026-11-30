@@ -1,0 +1,34 @@
+# Parity is proven here, once: golden tests and the three-runtime comparison run on every
+# pull request and before every release tag. Consumers only run their own tests.
+name: ci
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+    tags: ['v*']
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          lfs: true # the fixture PDFs live in Git LFS
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20.12' # the supported floor (see CLAUDE.md)
+          cache: npm
+
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run parity # node, browser Web Worker, workerd: byte-identical or fail
+
+      - if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: parity-output
+          path: tools/parity/out/

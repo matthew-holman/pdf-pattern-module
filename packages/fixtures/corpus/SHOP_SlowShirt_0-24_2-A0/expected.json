@@ -1,0 +1,538 @@
+{
+  "review": {
+    "classification": "heuristic",
+    "reviewed": false
+  },
+  "analysis": {
+    "ok": true,
+    "facts": {
+      "rulesVersion": "1.1.0",
+      "sha256": "c9de3c1001728fa0e70cd45f96e1eb70c07778a6586a14536ce87dbe825cf783",
+      "byteSize": 205165,
+      "pageCount": 2,
+      "pages": [
+        {
+          "widthTenthMm": 8410,
+          "heightTenthMm": 11890,
+          "sizeClass": "A0_FIT"
+        },
+        {
+          "widthTenthMm": 8410,
+          "heightTenthMm": 11890,
+          "sizeClass": "A0_FIT"
+        }
+      ],
+      "layers": [
+        {
+          "layerId": "6R0",
+          "name": "All sizes",
+          "defaultVisible": true,
+          "pages": [
+            1,
+            2
+          ]
+        },
+        {
+          "layerId": "7R0",
+          "name": "Size 24",
+          "defaultVisible": true,
+          "pages": [
+            1,
+            2
+          ]
+        },
+        {
+          "layerId": "8R0",
+          "name": "Size 22",
+          "defaultVisible": true,
+          "pages": [
+            1,
+            2
+          ]
+        },
+        {
+          "layerId": "9R0",
+          "name": "Size 20",
+          "defaultVisible": true,
+          "pages": [
+            1,
+            2
+          ]
+        },
+        {
+          "layerId": "10R0",
+          "name": "Size 18",
+          "defaultVisible": true,
+          "pages": [
+            1,
+            2
+          ]
+        },
+        {
+          "layerId": "11R0",
+          "name": "Size 16",
+          "defaultVisible": true,
+          "pages": [
+            1,
+            2
+          ]
+        },
+        {
+          "layerId": "12R0",
+          "name": "Size 14",
+          "defaultVisible": true,
+          "pages": [
+            1,
+            2
+          ]
+        },
+        {
+          "layerId": "13R0",
+          "name": "Size 12",
+          "defaultVisible": true,
+          "pages": [
+            1,
+            2
+          ]
+        },
+        {
+          "layerId": "14R0",
+          "name": "Size 10",
+          "defaultVisible": true,
+          "pages": [
+            1,
+            2
+          ]
+        },
+        {
+          "layerId": "15R0",
+          "name": "Size 8",
+          "defaultVisible": true,
+          "pages": [
+            1,
+            2
+          ]
+        },
+        {
+          "layerId": "16R0",
+          "name": "Size 6",
+          "defaultVisible": true,
+          "pages": [
+            1,
+            2
+          ]
+        },
+        {
+          "layerId": "17R0",
+          "name": "Size 4",
+          "defaultVisible": true,
+          "pages": [
+            1,
+            2
+          ]
+        },
+        {
+          "layerId": "18R0",
+          "name": "Size 2",
+          "defaultVisible": true,
+          "pages": [
+            1,
+            2
+          ]
+        },
+        {
+          "layerId": "19R0",
+          "name": "Size 0",
+          "defaultVisible": true,
+          "pages": [
+            1,
+            2
+          ]
+        }
+      ],
+      "layerTree": [
+        {
+          "kind": "layer",
+          "layerId": "19R0"
+        },
+        {
+          "kind": "layer",
+          "layerId": "18R0"
+        },
+        {
+          "kind": "layer",
+          "layerId": "17R0"
+        },
+        {
+          "kind": "layer",
+          "layerId": "16R0"
+        },
+        {
+          "kind": "layer",
+          "layerId": "15R0"
+        },
+        {
+          "kind": "layer",
+          "layerId": "14R0"
+        },
+        {
+          "kind": "layer",
+          "layerId": "13R0"
+        },
+        {
+          "kind": "layer",
+          "layerId": "12R0"
+        },
+        {
+          "kind": "layer",
+          "layerId": "11R0"
+        },
+        {
+          "kind": "layer",
+          "layerId": "10R0"
+        },
+        {
+          "kind": "layer",
+          "layerId": "9R0"
+        },
+        {
+          "kind": "layer",
+          "layerId": "8R0"
+        },
+        {
+          "kind": "layer",
+          "layerId": "7R0"
+        },
+        {
+          "kind": "layer",
+          "layerId": "6R0"
+        }
+      ],
+      "warnings": [],
+      "blockingErrors": []
+    }
+  },
+  "classification": {
+    "sizeLayerIds": [
+      "7R0",
+      "8R0",
+      "9R0",
+      "10R0",
+      "11R0",
+      "12R0",
+      "13R0",
+      "14R0",
+      "15R0",
+      "16R0",
+      "17R0",
+      "18R0",
+      "19R0"
+    ],
+    "sharedLayerIds": [
+      "6R0"
+    ],
+    "ignoredLayerIds": []
+  },
+  "cases": [
+    {
+      "selection": {
+        "uploadId": "fixture-SHOP_SlowShirt_0-24_2-A0-1",
+        "classification": {
+          "sizeLayerIds": [
+            "7R0",
+            "8R0",
+            "9R0",
+            "10R0",
+            "11R0",
+            "12R0",
+            "13R0",
+            "14R0",
+            "15R0",
+            "16R0",
+            "17R0",
+            "18R0",
+            "19R0"
+          ],
+          "sharedLayerIds": [
+            "6R0"
+          ],
+          "ignoredLayerIds": []
+        },
+        "selectedSizeLayerIds": [
+          "7R0"
+        ],
+        "sheetSplit": "together",
+        "copies": 1
+      },
+      "settings": {
+        "settingsVersion": 3,
+        "pricePerSheetOre": 8900,
+        "minimumChargeOre": 14900,
+        "maxCopies": 20,
+        "vatRateBasisPoints": 2500
+      },
+      "price": {
+        "ok": true,
+        "price": {
+          "rulesVersion": "1.1.0",
+          "settingsVersion": 3,
+          "sheetsPerCopy": 2,
+          "copies": 1,
+          "sheetsTotal": 2,
+          "pricePerSheetOre": 8900,
+          "subtotalOre": 17800,
+          "minimumApplied": false,
+          "totalOre": 17800,
+          "vatOre": 3560
+        }
+      },
+      "plan": {
+        "rulesVersion": "1.1.0",
+        "sha256": "c9de3c1001728fa0e70cd45f96e1eb70c07778a6586a14536ce87dbe825cf783",
+        "copies": 1,
+        "jobs": [
+          {
+            "jobKey": "together",
+            "label": "All selected sizes",
+            "pages": [
+              1,
+              2
+            ],
+            "layersOn": [
+              "6R0",
+              "7R0"
+            ],
+            "layersOff": [
+              "8R0",
+              "9R0",
+              "10R0",
+              "11R0",
+              "12R0",
+              "13R0",
+              "14R0",
+              "15R0",
+              "16R0",
+              "17R0",
+              "18R0",
+              "19R0"
+            ],
+            "sheets": 2
+          }
+        ]
+      }
+    },
+    {
+      "selection": {
+        "uploadId": "fixture-SHOP_SlowShirt_0-24_2-A0-2",
+        "classification": {
+          "sizeLayerIds": [
+            "7R0",
+            "8R0",
+            "9R0",
+            "10R0",
+            "11R0",
+            "12R0",
+            "13R0",
+            "14R0",
+            "15R0",
+            "16R0",
+            "17R0",
+            "18R0",
+            "19R0"
+          ],
+          "sharedLayerIds": [
+            "6R0"
+          ],
+          "ignoredLayerIds": []
+        },
+        "selectedSizeLayerIds": [
+          "7R0",
+          "8R0",
+          "9R0",
+          "10R0",
+          "11R0",
+          "12R0",
+          "13R0",
+          "14R0",
+          "15R0",
+          "16R0",
+          "17R0",
+          "18R0",
+          "19R0"
+        ],
+        "sheetSplit": "together",
+        "copies": 1
+      },
+      "settings": {
+        "settingsVersion": 3,
+        "pricePerSheetOre": 8900,
+        "minimumChargeOre": 14900,
+        "maxCopies": 20,
+        "vatRateBasisPoints": 2500
+      },
+      "price": {
+        "ok": true,
+        "price": {
+          "rulesVersion": "1.1.0",
+          "settingsVersion": 3,
+          "sheetsPerCopy": 2,
+          "copies": 1,
+          "sheetsTotal": 2,
+          "pricePerSheetOre": 8900,
+          "subtotalOre": 17800,
+          "minimumApplied": false,
+          "totalOre": 17800,
+          "vatOre": 3560
+        }
+      },
+      "plan": {
+        "rulesVersion": "1.1.0",
+        "sha256": "c9de3c1001728fa0e70cd45f96e1eb70c07778a6586a14536ce87dbe825cf783",
+        "copies": 1,
+        "jobs": [
+          {
+            "jobKey": "together",
+            "label": "All selected sizes",
+            "pages": [
+              1,
+              2
+            ],
+            "layersOn": [
+              "6R0",
+              "7R0",
+              "8R0",
+              "9R0",
+              "10R0",
+              "11R0",
+              "12R0",
+              "13R0",
+              "14R0",
+              "15R0",
+              "16R0",
+              "17R0",
+              "18R0",
+              "19R0"
+            ],
+            "layersOff": [],
+            "sheets": 2
+          }
+        ]
+      }
+    },
+    {
+      "selection": {
+        "uploadId": "fixture-SHOP_SlowShirt_0-24_2-A0-3",
+        "classification": {
+          "sizeLayerIds": [
+            "7R0",
+            "8R0",
+            "9R0",
+            "10R0",
+            "11R0",
+            "12R0",
+            "13R0",
+            "14R0",
+            "15R0",
+            "16R0",
+            "17R0",
+            "18R0",
+            "19R0"
+          ],
+          "sharedLayerIds": [
+            "6R0"
+          ],
+          "ignoredLayerIds": []
+        },
+        "selectedSizeLayerIds": [
+          "7R0",
+          "19R0"
+        ],
+        "sheetSplit": "per_size",
+        "copies": 2
+      },
+      "settings": {
+        "settingsVersion": 3,
+        "pricePerSheetOre": 8900,
+        "minimumChargeOre": 14900,
+        "maxCopies": 20,
+        "vatRateBasisPoints": 2500
+      },
+      "price": {
+        "ok": true,
+        "price": {
+          "rulesVersion": "1.1.0",
+          "settingsVersion": 3,
+          "sheetsPerCopy": 4,
+          "copies": 2,
+          "sheetsTotal": 8,
+          "pricePerSheetOre": 8900,
+          "subtotalOre": 71200,
+          "minimumApplied": false,
+          "totalOre": 71200,
+          "vatOre": 14240
+        }
+      },
+      "plan": {
+        "rulesVersion": "1.1.0",
+        "sha256": "c9de3c1001728fa0e70cd45f96e1eb70c07778a6586a14536ce87dbe825cf783",
+        "copies": 2,
+        "jobs": [
+          {
+            "jobKey": "7R0",
+            "label": "Size 24",
+            "pages": [
+              1,
+              2
+            ],
+            "layersOn": [
+              "6R0",
+              "7R0"
+            ],
+            "layersOff": [
+              "8R0",
+              "9R0",
+              "10R0",
+              "11R0",
+              "12R0",
+              "13R0",
+              "14R0",
+              "15R0",
+              "16R0",
+              "17R0",
+              "18R0",
+              "19R0"
+            ],
+            "sheets": 2
+          },
+          {
+            "jobKey": "19R0",
+            "label": "Size 0",
+            "pages": [
+              1,
+              2
+            ],
+            "layersOn": [
+              "6R0",
+              "19R0"
+            ],
+            "layersOff": [
+              "7R0",
+              "8R0",
+              "9R0",
+              "10R0",
+              "11R0",
+              "12R0",
+              "13R0",
+              "14R0",
+              "15R0",
+              "16R0",
+              "17R0",
+              "18R0"
+            ],
+            "sheets": 2
+          }
+        ]
+      }
+    }
+  ]
+}

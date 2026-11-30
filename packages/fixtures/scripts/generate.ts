@@ -4,7 +4,9 @@
  * these and are never touched by this script.
  *
  *   npm run fixtures            # write PDFs for every generated fixture
- *   npm run fixtures -- --record  # also (re)write expected.json from current output; review the diff!
+ *   npm run fixtures -- --record  # also rewrite their expected.json from current output; review the diff!
+ *
+ * Real PDFs: see scripts/record.ts (npm run fixtures:record).
  */
 import { createHash, createCipheriv } from 'node:crypto'
 import { mkdir, writeFile } from 'node:fs/promises'
@@ -39,7 +41,7 @@ interface LayerSpec {
 }
 
 /** Adds OCGs, /OCProperties, and draws one marked-content rectangle per layer on every page. */
-function addLayers(doc: PDFDocument, layers: LayerSpec[], order: OrderItem[] | null): Map<string, PDFRef> {
+function addLayers(doc: PDFDocument, layers: LayerSpec[], order: OrderItem[] | null, draw = true): Map<string, PDFRef> {
   const ctx = doc.context
   const refs = new Map<string, PDFRef>()
   for (const l of layers) {
@@ -68,7 +70,7 @@ function addLayers(doc: PDFDocument, layers: LayerSpec[], order: OrderItem[] | n
   props.set(PDFName.of('D'), dDict)
   doc.catalog.set(PDFName.of('OCProperties'), props)
 
-  for (const page of doc.getPages()) drawLayers(doc, page, layers, refs)
+  if (draw) for (const page of doc.getPages()) drawLayers(doc, page, layers, refs)
   return refs
 }
 
@@ -139,6 +141,51 @@ const builders: Record<string, Builder> = {
       ],
       null,
     )
+    return save(doc)
+  },
+
+  /**
+   * Every way a page can use a layer (rules 1.1.0 page usage):
+   *   S      marked content on pages 1–2        M     marked content on page 3
+   *   Notes  marked content inside a form XObject drawn on every page
+   *   Grain  a form XObject whose own /OC is Grain, drawn on page 2
+   *   Legend only through an OCMD, on page 1     Old S  never drawn (Illustrator leftover)
+   */
+  async 'layer-page-usage'() {
+    const doc = await newDoc()
+    for (let i = 0; i < 3; i++) doc.addPage(A0)
+    const keys = ['s', 'm', 'notes', 'grain', 'legend', 'olds']
+    const names = ['S', 'M', 'Notes', 'Grain', 'Legend', 'Old S']
+    const refs = addLayers(doc, keys.map((key, i) => ({ key, name: names[i]! })), keys, false)
+    const ctx = doc.context
+    const ref = (k: string) => refs.get(k)!
+    const line = (y: number) => `0 0 0 RG 20 ${y} m 400 ${y} l S\n`
+
+    const notesForm = ctx.register(
+      ctx.stream(`/OC /n BDC ${line(50)}EMC\n`, {
+        Type: 'XObject', Subtype: 'Form', BBox: [0, 0, 500, 500],
+        Resources: { Properties: { n: ref('notes') } },
+      } as never),
+    )
+    const grainForm = ctx.register(
+      ctx.stream(line(80), { Type: 'XObject', Subtype: 'Form', BBox: [0, 0, 500, 500], OC: ref('grain') } as never),
+    )
+    const legendOcmd = ctx.register(ctx.obj({ Type: 'OCMD', OCGs: [ref('legend')] } as never))
+
+    doc.getPages().forEach((page, i) => {
+      const n = i + 1
+      let ops = '/Fn Do\n'
+      if (n <= 2) ops += `/OC /s BDC ${line(110)}EMC\n`
+      if (n === 3) ops += `/OC /m BDC ${line(140)}EMC\n`
+      if (n === 2) ops += '/Fg Do\n'
+      if (n === 1) ops += `/OC /lg BDC ${line(170)}EMC\n`
+      const resources = ctx.obj({
+        Properties: { s: ref('s'), m: ref('m'), lg: legendOcmd, olds: ref('olds') },
+        XObject: { Fn: notesForm, Fg: grainForm },
+      } as never) as unknown as PDFDict
+      page.node.set(PDFName.of('Resources'), resources)
+      page.node.addContentStream(ctx.register(ctx.stream(ops)))
+    })
     return save(doc)
   },
 
@@ -305,7 +352,7 @@ async function main() {
   }
   if (record) {
     const { recordExpected } = await import('../src/record.js')
-    await recordExpected(Object.keys(builders))
+    await recordExpected(Object.keys(builders), { force: true, reviewed: true })
   }
 }
 

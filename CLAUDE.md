@@ -31,9 +31,13 @@ The source of truth is the specification doc "PDF pattern module — specificati
    heuristic/message change with no facts/price change is **patch**. Update
    `packages/core/src/version.ts`, `CHANGELOG.md` and `docs/rules.md` together.
 6. **The shop API imports only the core.** Never add a dependency from `core` to
-   `pdfjs`, `pdf-lib`, `hash-wasm` or anything else.
+   `pdfjs`, `pdf-lib` or anything else.
 7. **Stable codes, no copy.** Error/warning codes are stable strings; user-facing text
    lives in the UI, never in this repo.
+8. **Output-affecting code lives in the module.** If it can change facts, price or plan
+   (byte sources, pdf.js setup, hashing), it belongs here under the parity tests; worker
+   wiring, progress, cancellation UI and previews belong in the apps (docs/architecture.md).
+   `createPdfjsReader()` deliberately takes no options.
 
 ## Commands
 
@@ -42,7 +46,8 @@ npm install
 npm test            # vitest: core unit + property tests, golden fixtures, print adapter
 npm run typecheck   # tsc --noEmit for every package
 npm run fixtures    # regenerate generated fixture PDFs (deterministic bytes)
-npm run parity      # canonical JSON of every fixture in Node (diff against other runtimes)
+npm run fixtures:record   # write expected.json for corpus folders without one (see docs/testing.md)
+npm run parity      # every fixture in Node, a browser Web Worker and workerd; must be byte-identical
 ```
 
 Node 20.12+ is the floor. That pins `pdfjs-dist` to **4.10.38**: every 5.x build constructs

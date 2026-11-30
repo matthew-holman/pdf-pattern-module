@@ -66,7 +66,8 @@ happens through a deployment bug. Patch differences are treated like equal versi
 
 **D-8 Hasher on the reader port.** `PdfReader.createSha256()` returns an incremental
 hasher (`update(bytes)`, `digestHex()`); the core streams the ByteSource in 4 MiB
-chunks and checks the abort signal between them. The pdfjs adapter uses hash-wasm.
+chunks and checks the abort signal between them. The pdfjs adapter uses its own
+plain-TypeScript SHA-256 (D-15).
 
 **D-9 Fixtures.** The real designer files are still an open question, so the corpus is
 generated deterministically by `packages/fixtures/scripts/generate.ts` (pdf-lib, fixed
@@ -97,7 +98,44 @@ affected, and they still classify by name). A reader that keeps them would chang
 for such files, so it must ship as a major rules bump or match this behaviour —
 tracked as an open question.
 
-**D-12 Not implemented yet.** Cross-runtime parity in a Playwright Web Worker and in
-workerd (the `tools/parity` Node runner produces the canonical JSON they must match),
-the R2 ByteSource is typed against a minimal structural interface and untested, and
-the first-page preview is implemented but only type-checked (no browser test run).
+**D-13 Layer page usage (rules 1.1.0).** The first real files showed Illustrator leaving
+stale copies of a whole layer set: listed in `/OCGs` and `/ON`, drawn on no page, absent from
+`/Order`. A customer picking such a copy of a size would get sheets without that size, at full
+price. Use is taken from pdf.js's `print` operator list (`beginMarkedContentProps` with `OC`),
+which covers marked content, forms, XObject `/OC`, printable annotations and OCMDs (all
+groups an OCMD names count, ignoring its policy). Resource dictionaries are not used: they
+routinely list layers the content never draws. Measured cost on Node: ~0.1 s per real A0
+file, 0.5 s for an 11-page A4 file. It is a minor change because `pages` is optional:
+stored 1.0.x facts keep validating and pricing as before, and `verifyFacts` compares 1.0.x
+facts with 1.1.0 ones on page count, layer ids and blocking errors only. Pricing per-size
+sheets by usage stays a future major.
+
+**D-12 Not implemented yet.** The R2 ByteSource is typed against a minimal structural
+interface and untested; add a test before the analysis service relies on it.
+Printing an owner-password file is deferred: pdf-lib cannot rewrite encrypted files, so
+`writePrintJobPdf` returns `UNSUPPORTED_ENCRYPTION` and the print app must refuse the line
+and refund it automatically (safe; such files can be ordered because they open without a
+password). Real files will show how common this is before a qpdf fallback is worth it.
+
+**D-14 No browser package (module vs app).** Anything that can change facts, price or
+plan lives in the module under the parity tests; anything that only changes how analysis
+feels lives in the app (docs/architecture.md). So `pattern-browser` was removed:
+`fileByteSource` and a no-options `createPdfjsReader()` moved into `pattern-pdfjs`, and the
+worker entry, message protocol, progress, cancellation and the first-page preview are
+storefront code. The reader loads pdf.js's **legacy** build and its worker module in every
+runtime, so pdf.js parses in-thread everywhere (Node, a browser Web Worker, workerd) with
+one code path. Side effect inside a Web Worker: pdf.js posts one
+`{ sourceName: 'worker', action: 'ready' }` message to the page and listens on `self` for
+messages addressed to it; worker message protocols must tag their own messages.
+
+**D-15 SHA-256 in plain TypeScript.** hash-wasm compiles WebAssembly from bytes at run time,
+which Cloudflare Workers forbid (`Wasm code generation disallowed by embedder`), and Web Crypto
+cannot hash incrementally. `pattern-pdfjs/src/sha256.ts` is a FIPS 180-4 implementation,
+checked against the FIPS vectors and against node:crypto over random chunkings. About
+100 MiB/s on Node on this machine; a phone is slower but still well ahead of an upload.
+
+**D-16 Parity runners.** `npm run parity` runs every fixture in Node, in a module Web Worker
+in headless Chromium (Playwright; locally falls back to an installed Chrome where Playwright
+ships no build, e.g. macOS 13) and in workerd (Miniflare 3, the last line that runs on
+Node 20; it bundles a mid-2025 workerd). Each writes `tools/parity/out/<runtime>.json`;
+any byte difference fails. CI runs it on every pull request and release tag.

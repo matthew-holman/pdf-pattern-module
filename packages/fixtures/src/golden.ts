@@ -9,7 +9,7 @@ import {
   type PrintSelection,
   type Rules,
 } from '@sewprinty/pattern-core'
-import { byteSourceFromBytes } from '@sewprinty/pattern-pdfjs'
+import { memoryByteSource } from '@sewprinty/pattern-pdfjs'
 
 export interface ExpectedCase {
   selection: PrintSelection
@@ -19,7 +19,16 @@ export interface ExpectedCase {
 }
 
 /** The shape of every fixture's expected.json. */
+export interface Review {
+  /** 'confirmed' = written by a person; 'heuristic' = suggestClassification's output. */
+  classification: 'confirmed' | 'heuristic'
+  /** A person has checked every value in this file against docs/rules.md and the PDF. */
+  reviewed: boolean
+}
+
 export interface Expected {
+  /** Missing in older files: treated as confirmed and reviewed. */
+  review?: Review
   analysis: AnalysisResult
   /** Correct classification; null when analysis fails. */
   classification: LayerClassification | null
@@ -42,7 +51,7 @@ export async function runFixture(
   reader: PdfReader,
   rules: Rules = currentRules,
 ): Promise<FixtureOutput> {
-  const analysis = await rules.analysePdf(byteSourceFromBytes(bytes), reader)
+  const analysis = await rules.analysePdf(memoryByteSource(bytes), reader)
   if (!analysis.ok) return { analysis, suggestion: null, cases: [] }
   const facts = analysis.facts
   return {

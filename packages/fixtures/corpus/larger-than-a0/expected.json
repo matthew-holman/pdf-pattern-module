@@ -1,8 +1,12 @@
 {
+  "review": {
+    "classification": "confirmed",
+    "reviewed": true
+  },
   "analysis": {
     "ok": true,
     "facts": {
-      "rulesVersion": "1.0.0",
+      "rulesVersion": "1.1.0",
       "sha256": "5fc4cbf6848f9d8adfd93574b573208960dc671eaf8155958fcd20313aebe5e8",
       "byteSize": 827,
       "pageCount": 4,

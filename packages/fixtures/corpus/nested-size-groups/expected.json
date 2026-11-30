@@ -1,8 +1,12 @@
 {
+  "review": {
+    "classification": "confirmed",
+    "reviewed": true
+  },
   "analysis": {
     "ok": true,
     "facts": {
-      "rulesVersion": "1.0.0",
+      "rulesVersion": "1.1.0",
       "sha256": "cf92d2651c48ee715de9c97d9208b66783391b65e5ff616244b9ee83281e872d",
       "byteSize": 3059,
       "pageCount": 2,
@@ -22,42 +26,74 @@
         {
           "layerId": "5R0",
           "name": "Text & info",
-          "defaultVisible": true
+          "defaultVisible": true,
+          "pages": [
+            1,
+            2
+          ]
         },
         {
           "layerId": "6R0",
           "name": "Grainline",
-          "defaultVisible": true
+          "defaultVisible": true,
+          "pages": [
+            1,
+            2
+          ]
         },
         {
           "layerId": "7R0",
           "name": "Tiling grid",
-          "defaultVisible": false
+          "defaultVisible": false,
+          "pages": [
+            1,
+            2
+          ]
         },
         {
           "layerId": "8R0",
           "name": "W34",
-          "defaultVisible": true
+          "defaultVisible": true,
+          "pages": [
+            1,
+            2
+          ]
         },
         {
           "layerId": "9R0",
           "name": "W36",
-          "defaultVisible": true
+          "defaultVisible": true,
+          "pages": [
+            1,
+            2
+          ]
         },
         {
           "layerId": "10R0",
           "name": "W38",
-          "defaultVisible": true
+          "defaultVisible": true,
+          "pages": [
+            1,
+            2
+          ]
         },
         {
           "layerId": "11R0",
           "name": "Plus 50",
-          "defaultVisible": true
+          "defaultVisible": true,
+          "pages": [
+            1,
+            2
+          ]
         },
         {
           "layerId": "12R0",
           "name": "Plus 52",
-          "defaultVisible": true
+          "defaultVisible": true,
+          "pages": [
+            1,
+            2
+          ]
         }
       ],
       "layerTree": [
@@ -168,7 +204,7 @@
       "price": {
         "ok": true,
         "price": {
-          "rulesVersion": "1.0.0",
+          "rulesVersion": "1.1.0",
           "settingsVersion": 3,
           "sheetsPerCopy": 2,
           "copies": 1,
@@ -181,7 +217,7 @@
         }
       },
       "plan": {
-        "rulesVersion": "1.0.0",
+        "rulesVersion": "1.1.0",
         "sha256": "cf92d2651c48ee715de9c97d9208b66783391b65e5ff616244b9ee83281e872d",
         "copies": 1,
         "jobs": [
@@ -246,7 +282,7 @@
       "price": {
         "ok": true,
         "price": {
-          "rulesVersion": "1.0.0",
+          "rulesVersion": "1.1.0",
           "settingsVersion": 3,
           "sheetsPerCopy": 6,
           "copies": 2,
@@ -259,7 +295,7 @@
         }
       },
       "plan": {
-        "rulesVersion": "1.0.0",
+        "rulesVersion": "1.1.0",
         "sha256": "cf92d2651c48ee715de9c97d9208b66783391b65e5ff616244b9ee83281e872d",
         "copies": 2,
         "jobs": [
@@ -368,7 +404,7 @@
       "price": {
         "ok": true,
         "price": {
-          "rulesVersion": "1.0.0",
+          "rulesVersion": "1.1.0",
           "settingsVersion": 3,
           "sheetsPerCopy": 2,
           "copies": 1,
@@ -381,7 +417,7 @@
         }
       },
       "plan": {
-        "rulesVersion": "1.0.0",
+        "rulesVersion": "1.1.0",
         "sha256": "cf92d2651c48ee715de9c97d9208b66783391b65e5ff616244b9ee83281e872d",
         "copies": 1,
         "jobs": [

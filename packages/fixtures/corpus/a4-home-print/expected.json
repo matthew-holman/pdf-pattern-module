@@ -1,8 +1,12 @@
 {
+  "review": {
+    "classification": "confirmed",
+    "reviewed": true
+  },
   "analysis": {
     "ok": true,
     "facts": {
-      "rulesVersion": "1.0.0",
+      "rulesVersion": "1.1.0",
       "sha256": "b20b22d13d8f8110e318847831d244b33411d206dcb436f72d0eb9498c6f608f",
       "byteSize": 2140,
       "pageCount": 3,
@@ -27,17 +31,32 @@
         {
           "layerId": "6R0",
           "name": "S",
-          "defaultVisible": true
+          "defaultVisible": true,
+          "pages": [
+            1,
+            2,
+            3
+          ]
         },
         {
           "layerId": "7R0",
           "name": "M",
-          "defaultVisible": true
+          "defaultVisible": true,
+          "pages": [
+            1,
+            2,
+            3
+          ]
         },
         {
           "layerId": "8R0",
           "name": "A4 grid",
-          "defaultVisible": true
+          "defaultVisible": true,
+          "pages": [
+            1,
+            2,
+            3
+          ]
         }
       ],
       "layerTree": [
@@ -107,7 +126,7 @@
       "price": {
         "ok": true,
         "price": {
-          "rulesVersion": "1.0.0",
+          "rulesVersion": "1.1.0",
           "settingsVersion": 3,
           "sheetsPerCopy": 3,
           "copies": 1,
@@ -120,7 +139,7 @@
         }
       },
       "plan": {
-        "rulesVersion": "1.0.0",
+        "rulesVersion": "1.1.0",
         "sha256": "b20b22d13d8f8110e318847831d244b33411d206dcb436f72d0eb9498c6f608f",
         "copies": 1,
         "jobs": [

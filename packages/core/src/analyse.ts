@@ -88,15 +88,23 @@ export async function analysePdf(
 
     // 5–6. Page geometry and size class.
     const pages: PageFacts[] = []
+    const usage = new Map<string, number[]>() // layerId → pages, ascending
     for (let n = 1; n <= doc.pageCount; n++) {
       checkAbort(signal)
       let g
+      let used: RawOcgRef[]
       try {
         g = await doc.getPageGeometry(n)
+        used = await doc.getLayerUsage(n)
       } catch {
         throw new Stop('DAMAGED')
       }
       pages.push(pageFacts(g))
+      for (const id of new Set(used.map(layerIdOf))) {
+        const list = usage.get(id)
+        if (list) list.push(n)
+        else usage.set(id, [n])
+      }
       onProgress?.({ phase: 'pages', done: n, total: doc.pageCount })
     }
     checkAbort(signal)
@@ -108,7 +116,7 @@ export async function analysePdf(
     } catch {
       throw new Stop('DAMAGED')
     }
-    const { layers, layerTree } = layerFacts(oc)
+    const { layers, layerTree } = layerFacts(oc, usage)
 
     const sha256 = await hashPromise
     checkAbort(signal)
@@ -122,6 +130,8 @@ export async function analysePdf(
     const home = pageNumbersWhere(pages, 'HOME_PRINT')
     if (home.length) warnings.push({ code: 'HOME_PRINT_PAGES', pages: home })
     if (layers.length === 0) warnings.push({ code: 'NO_LAYERS' })
+    const unused = layers.filter((l) => l.pages?.length === 0).map((l) => l.layerId)
+    if (unused.length) warnings.push({ code: 'UNUSED_LAYERS', layerIds: unused })
 
     return {
       ok: true,
@@ -181,7 +191,10 @@ async function hashSource(
   return hasher.digestHex().toLowerCase()
 }
 
-export function layerFacts(oc: RawOptionalContent | null): { layers: LayerFacts[]; layerTree: LayerTreeNode[] } {
+export function layerFacts(
+  oc: RawOptionalContent | null,
+  usage: ReadonlyMap<string, number[]> = new Map(),
+): { layers: LayerFacts[]; layerTree: LayerTreeNode[] } {
   if (!oc || oc.groups.length === 0) return { layers: [], layerTree: [] }
   const layers: LayerFacts[] = []
   const known = new Set<string>()
@@ -189,7 +202,12 @@ export function layerFacts(oc: RawOptionalContent | null): { layers: LayerFacts[
     const layerId = layerIdOf(g.ref)
     if (known.has(layerId)) continue
     known.add(layerId)
-    layers.push({ layerId, name: (g.name ?? '').normalize('NFC'), defaultVisible: g.visible })
+    layers.push({
+      layerId,
+      name: (g.name ?? '').normalize('NFC'),
+      defaultVisible: g.visible,
+      pages: [...(usage.get(layerId) ?? [])],
+    })
   }
   const layerTree: LayerTreeNode[] =
     oc.order === null

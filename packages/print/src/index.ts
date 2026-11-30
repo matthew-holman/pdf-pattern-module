@@ -1,6 +1,6 @@
 import { PDFDict, PDFDocument, PDFName, PDFRef } from 'pdf-lib'
 import type { PdfReader, PrintJob, PrintPlan } from '@sewprinty/pattern-core'
-import { byteSourceFromBytes } from '@sewprinty/pattern-pdfjs'
+import { memoryByteSource } from '@sewprinty/pattern-pdfjs'
 
 export type WriteResult =
   | { ok: true; bytes: Uint8Array }
@@ -85,7 +85,7 @@ export async function writePrintJobPdf(original: Uint8Array, plan: PrintPlan, jo
  */
 export async function checkPrintJobPdf(output: Uint8Array, job: PrintJob, reader: PdfReader): Promise<CheckResult> {
   const problems: string[] = []
-  const opened = await reader.open(byteSourceFromBytes(output))
+  const opened = await reader.open(memoryByteSource(output))
   if (!opened.ok) return { ok: false, problems: [`output does not open: ${opened.reason}`] }
   try {
     if (opened.doc.pageCount !== job.pages.length) {

@@ -45,6 +45,10 @@ export const FIXTURE_SPECS: Record<string, FixtureSpec> = {
     },
     cases: [together(['M']), perSize(['S', 'M'], 3)],
   },
+  'layer-page-usage': {
+    classification: { size: ['S', 'M'], shared: ['Notes', 'Grain', 'Legend'], ignored: ['Old S'] },
+    cases: [perSize(['S', 'M']), together(['S'], 2)],
+  },
   'no-layers': { classification: none, cases: [together([], 2)] },
   'a4-home-print': { classification: { size: ['S', 'M'], shared: [], ignored: ['A4 grid'] }, cases: [together(['S'])] },
   'mixed-a0-a4': {

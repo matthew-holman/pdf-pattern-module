@@ -1,7 +1,12 @@
 import type { ByteSource } from '@sewprinty/pattern-core'
 
-/** In-memory bytes (tests, small files). Copies nothing: returns subarray views. */
-export function byteSourceFromBytes(bytes: Uint8Array): ByteSource {
+/*
+ * ByteSources for every runtime. They decide which bytes the core sees, so they live in
+ * the module (and under the parity tests), never in app code.
+ */
+
+/** In-memory bytes (tests, small files). Returns subarray views; copies nothing. */
+export function memoryByteSource(bytes: Uint8Array): ByteSource {
   return {
     size: bytes.length,
     async read(offset, length) {
@@ -16,13 +21,13 @@ export interface BlobLike {
   slice(start?: number, end?: number): { arrayBuffer(): Promise<ArrayBuffer> }
 }
 
-/** Browser: reads through File.slice(); the file is never copied into one buffer. */
-export function byteSourceFromBlob(blob: BlobLike): ByteSource {
+/** Browser: a dropped File (or any Blob), read through `slice()`; never copied whole. */
+export function fileByteSource(file: BlobLike): ByteSource {
   return {
-    size: blob.size,
+    size: file.size,
     async read(offset, length) {
-      const end = Math.min(offset + length, blob.size)
-      return new Uint8Array(await blob.slice(offset, end).arrayBuffer())
+      const end = Math.min(offset + length, file.size)
+      return new Uint8Array(await file.slice(offset, end).arrayBuffer())
     },
   }
 }
@@ -32,8 +37,8 @@ export interface FileHandleLike {
   read(buffer: Uint8Array, offset: number, length: number, position: number): Promise<{ bytesRead: number }>
 }
 
-/** Node: positional reads from an open FileHandle. `size` from `handle.stat()`. */
-export function byteSourceFromFileHandle(handle: FileHandleLike, size: number): ByteSource {
+/** Node (print app): positional reads from an open FileHandle; `size` from `handle.stat()`. */
+export function fileHandleByteSource(handle: FileHandleLike, size: number): ByteSource {
   return {
     size,
     async read(offset, length) {
@@ -55,8 +60,12 @@ export interface R2BucketLike {
   get(key: string, options: { range: { offset: number; length: number } }): Promise<{ arrayBuffer(): Promise<ArrayBuffer> } | null>
 }
 
-/** Backend: ranged reads from R2. `size` from `bucket.head(key)`. Untested (decisions.md D-12). */
-export function byteSourceFromR2(bucket: R2BucketLike, key: string, size: number): ByteSource {
+/**
+ * Backend analysis service (not built yet): ranged reads from R2; `size` from
+ * `bucket.head(key)`. UNTESTED — no test runs it against R2 or a fake bucket. Add one
+ * before the analysis service relies on it (docs/decisions.md D-12).
+ */
+export function r2ByteSource(bucket: R2BucketLike, key: string, size: number): ByteSource {
   return {
     size,
     async read(offset, length) {

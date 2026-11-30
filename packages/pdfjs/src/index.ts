@@ -1,10 +1,10 @@
-export { createPdfjsReader, parsePdfjsRef, type PdfjsModule, type PdfjsReaderOptions } from './reader.js'
+export { createPdfjsReader, parsePdfjsRef, ocOperandIds } from './reader.js'
 export { createSha256 } from './sha256.js'
 export {
-  byteSourceFromBytes,
-  byteSourceFromBlob,
-  byteSourceFromFileHandle,
-  byteSourceFromR2,
+  fileByteSource,
+  fileHandleByteSource,
+  memoryByteSource,
+  r2ByteSource,
   type BlobLike,
   type FileHandleLike,
   type R2BucketLike,

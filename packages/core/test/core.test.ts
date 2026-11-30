@@ -49,6 +49,8 @@ describe('classification heuristic', () => {
   it.each([
     ['XS', true], ['2XL', true], ['xxl', true], ['5XL', true], ['6XL', false],
     ['38', true], ['29', false], ['64', true], ['176', true], ['178', false],
+    ['S-M', true], ['L-XL', true], ['XXS-XS', true], ['s / m', true], ['M\u2013L', true], ['S-38', false], ['S-', false],
+    ['0', true], ['00', true], ['24', true], ['25', false], ['007', false], ['Size 12', true], ['Size 0', true], ['8 tall', true],
     ['98/104', true], ['98 / 104', true], ['30/32', false],
     ['Size M', true], ['Storlek 40', true], ['str. 38', true], ['taille 42', true],
     ['38 C cup', true], ['38c', true], ['38 DD', true], ['M tall', true], ['L petite', true],
@@ -87,6 +89,39 @@ describe('classification heuristic', () => {
       sharedLayerIds: ['10R0'],
       ignoredLayerIds: ['12R0'],
     })
+  })
+})
+
+describe('page usage (rules 1.1.0)', () => {
+  const withPages = (pagesById: Record<string, number[]>) => ({
+    ...FACTS,
+    layers: FACTS.layers.map((l) => ({ ...l, pages: pagesById[l.layerId] ?? [1, 2] })),
+  })
+
+  it('suggests a layer drawn on no page as ignored, whatever its name', () => {
+    expect(suggestClassification(withPages({ '11R0': [] }))).toEqual({
+      sizeLayerIds: ['10R0', '12R0'],
+      sharedLayerIds: ['13R0'],
+      ignoredLayerIds: ['11R0', '14R0'],
+    })
+  })
+
+  it('rejects selecting a size layer drawn on no page', () => {
+    expect(validateSelection(withPages({ '11R0': [] }), selection())).toEqual({
+      ok: false,
+      errors: [{ code: 'SIZE_LAYER_UNUSED', layerIds: ['11R0'] }],
+    })
+  })
+
+  it('leaves 1.0.x facts without pages alone', () => {
+    expect(FACTS.layers.every((l) => l.pages === undefined)).toBe(true)
+    expect(validateSelection(FACTS, selection())).toEqual({ ok: true })
+    expect(suggestClassification(FACTS).ignoredLayerIds).toEqual(['14R0'])
+  })
+
+  it('verifies 1.0.x facts against 1.1.0 facts on the price/print fields only', () => {
+    const actual = { ...withPages({}), rulesVersion: '1.1.0' as const }
+    expect(verifyFacts(FACTS, actual)).toEqual({ ok: true })
   })
 })
 

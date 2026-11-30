@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { analysePdf, HASH_CHUNK_BYTES, type ByteSource, type OpenedPdf, type PdfReader, type RawOptionalContent } from '../src/index.js'
+import { analysePdf, HASH_CHUNK_BYTES, RULES_VERSION, type ByteSource, type OpenedPdf, type PdfReader, type RawOptionalContent } from '../src/index.js'
 
 const A0_PT: [number, number, number, number] = [0, 0, (841 * 72) / 25.4, (1189 * 72) / 25.4]
 
@@ -32,6 +32,7 @@ function fakeReader(doc: Partial<OpenedPdf> & { oc?: RawOptionalContent | null }
           pageCount: 2,
           permissionsRestricted: false,
           getPageGeometry: async () => ({ box: A0_PT, rotate: 0, userUnit: 1 }),
+          getLayerUsage: async () => [],
           getOptionalContent: async () => doc.oc ?? null,
           close: async () => undefined,
           ...doc,
@@ -100,6 +101,8 @@ describe('analysePdf', () => {
     const reader = fakeReader({
       permissionsRestricted: true,
       getPageGeometry: async (n) => ({ box: n === 1 ? [0, 0, 595.276, 841.89] : [0, 0, 5000, 5000], rotate: -90, userUnit: 1 }),
+      // page 2 uses 3R1 twice and an OCG that is not in /OCGs (dropped); 7R0 is used nowhere
+      getLayerUsage: async (n) => (n === 2 ? [{ num: 3, gen: 1 }, { num: 3, gen: 1 }, { num: 99, gen: 0 }] : []),
       oc: {
         groups: [
           { ref: { num: 7, gen: 0 }, name: 'Café', visible: false },
@@ -114,7 +117,7 @@ describe('analysePdf', () => {
     expect(r).toEqual({
       ok: true,
       facts: {
-        rulesVersion: '1.0.0',
+        rulesVersion: RULES_VERSION,
         sha256: 'ab'.repeat(32),
         byteSize: 100,
         pageCount: 2,
@@ -123,11 +126,15 @@ describe('analysePdf', () => {
           { widthTenthMm: 17639, heightTenthMm: 17639, sizeClass: 'OVERSIZE' },
         ],
         layers: [
-          { layerId: '7R0', name: 'Café', defaultVisible: false },
-          { layerId: '3R1', name: ' M ', defaultVisible: true },
+          { layerId: '7R0', name: 'Café', defaultVisible: false, pages: [] },
+          { layerId: '3R1', name: ' M ', defaultVisible: true, pages: [2] },
         ],
         layerTree: [{ kind: 'group', label: null, children: [{ kind: 'layer', layerId: '3R1' }] }],
-        warnings: [{ code: 'PERMISSIONS_RESTRICTED' }, { code: 'HOME_PRINT_PAGES', pages: [1] }],
+        warnings: [
+          { code: 'PERMISSIONS_RESTRICTED' },
+          { code: 'HOME_PRINT_PAGES', pages: [1] },
+          { code: 'UNUSED_LAYERS', layerIds: ['7R0'] },
+        ],
         blockingErrors: [{ code: 'PAGE_LARGER_THAN_A0', pages: [2] }],
       },
     })
