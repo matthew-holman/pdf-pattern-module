@@ -3,19 +3,19 @@ import {
   type AnalysisResult,
   type LayerClassification,
   type PdfReader,
-  type PriceResult,
-  type PricingSettings,
-  type PrintPlan,
+  type PlanResult,
   type PrintSelection,
   type Rules,
+  type SheetCountResult,
 } from '@sewprinty/pattern-core'
 import { memoryByteSource } from '@sewprinty/pattern-pdfjs'
 
 export interface ExpectedCase {
   selection: PrintSelection
-  settings: PricingSettings
-  price: PriceResult
-  plan: PrintPlan | null
+  /** countSheets: the count, or the validation errors. */
+  count: SheetCountResult
+  /** planPrint: the plan, or the same validation errors. */
+  plan: PlanResult
 }
 
 /** The shape of every fixture's expected.json. */
@@ -38,7 +38,7 @@ export interface Expected {
 export interface FixtureOutput {
   analysis: AnalysisResult
   suggestion: LayerClassification | null
-  cases: { price: PriceResult; plan: PrintPlan | null }[]
+  cases: { count: SheetCountResult; plan: PlanResult }[]
 }
 
 /**
@@ -58,8 +58,7 @@ export async function runFixture(
     analysis,
     suggestion: rules.suggestClassification(facts),
     cases: inputs.cases.map((c) => {
-      const price = rules.priceLine(facts, c.selection, c.settings)
-      return { price, plan: price.ok ? rules.planPrint(facts, c.selection) : null }
+      return { count: rules.countSheets(facts, c.selection), plan: rules.planPrint(facts, c.selection) }
     }),
   }
 }

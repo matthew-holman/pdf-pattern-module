@@ -13,7 +13,7 @@ Each folder: one PDF (`file.pdf`, or any single `*.pdf`) + `expected.json`:
   "analysis": { "ok": true, "facts": { ... } },   // or { "ok": false, "error": { "code": "NOT_PDF" } }
   "classification": { "sizeLayerIds": [], "sharedLayerIds": [], "ignoredLayerIds": [] },
   "cases": [
-    { "selection": { ... }, "settings": { ... }, "price": { ... }, "plan": { ... } }
+    { "selection": { ... }, "count": { "ok": true, "count": { ... } }, "plan": { "ok": true, "plan": { ... } } }
   ]
 }
 ```
@@ -36,7 +36,7 @@ and the largest real file (performance).
 3. `npm run fixtures:record` writes `expected.json` for every folder that lacks one:
    - classification = the heuristic's suggestion (`review.classification: "heuristic"`);
    - selections = first size together ×1, all sizes together ×1, first + last size
-     per_size ×2 (no-layer files: together ×1 and ×3), priced with `STANDARD_SETTINGS`;
+     per_size ×2 (no-layer files: together ×1 and ×3), each counted and planned;
    - `review.reviewed: false`.
 4. Review it: page sizes against the PDF's document properties, layer names and ids
    against the viewer's layer panel, and above all the classification. The golden test
@@ -56,11 +56,13 @@ wrongly. `--force` overwrites, so always read the diff.
 ## Test suites
 
 - **Golden** (`packages/fixtures/test/golden.test.ts`): `analysePdf` equals expected
-  facts; each case prices and plans as expected; Σ job.sheets × copies = sheetsTotal.
+  facts; each case counts and plans as expected; the count and the plan agree on validity
+  and on `sheetsTotal` (= Σ job.sheets × copies).
 - **Core unit** (`packages/core/test/*.test.ts`): geometry, heuristic, validation,
-  pricing, verification, planning, with hand-written facts.
-- **Property** (fast-check): price ≥ minimum, ≥ 0, linear in copies above the minimum;
-  non-partition classifications rejected; `verifyFacts(f, f)` ok; plan/price invariant.
+  sheet counts, verification, planning, with hand-written facts.
+- **Property** (fast-check): sheets = pages × (1 or sizes) × copies and linear in copies;
+  every job covers every layer once and never prints an ignored one; non-partition
+  classifications rejected; `verifyFacts(f, f)` ok.
 - **Print adapter** (`packages/print/test`): every fixture plan is written, reopened
   through the pdfjs reader and its default visibility checked against the plan.
 - **SHA-256** (`packages/pdfjs/test`): FIPS vectors, padding boundaries and random

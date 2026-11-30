@@ -7,17 +7,22 @@ import {
   normaliseName,
   planPrint,
   pointsToTenthMm,
-  priceLine,
   roundHalfAwayFromZero,
   rulesFor,
   sizeClassOf,
   suggestClassification,
   validateSelection,
-  vatFromInclusive,
+  countSheets,
   verifyFacts,
   RULES_VERSION,
 } from '../src/index.js'
-import { FACTS, SETTINGS, makeFacts, selection } from './helpers.js'
+import { FACTS, makeFacts, selection } from './helpers.js'
+import type { PlanResult, PrintPlan } from '../src/index.js'
+
+const planOf = (r: PlanResult): PrintPlan => {
+  if (!r.ok) throw new Error(`expected a plan, got ${JSON.stringify(r.errors)}`)
+  return r.plan
+}
 
 describe('geometry', () => {
   it('rounds half away from zero', () => {
@@ -36,11 +41,17 @@ describe('geometry', () => {
     expect(clipBox([0, 0, 100, 100], null)).toEqual([0, 0, 100, 100])
   })
   it('classifies sizes with tolerances', () => {
-    expect(sizeClassOf(8410, 11890)).toBe('A0_FIT')
-    expect(sizeClassOf(11910, 8430)).toBe('A0_FIT')
+    // A0 within ±2 mm, either way up
+    expect(sizeClassOf(8410, 11890)).toBe('A0')
+    expect(sizeClassOf(11910, 8430)).toBe('A0')
+    expect(sizeClassOf(8390, 11870)).toBe('A0')
+    expect(sizeClassOf(8389, 11890)).toBe('OTHER') // 2.1 mm narrow
+    expect(sizeClassOf(8410, 11869)).toBe('OTHER')
     expect(sizeClassOf(8431, 11890)).toBe('OVERSIZE')
+    expect(sizeClassOf(5940, 8410)).toBe('OTHER') // A1
+    expect(sizeClassOf(8410, 6000)).toBe('OTHER') // a part-A0 last page
     expect(sizeClassOf(2130, 2940)).toBe('HOME_PRINT')
-    expect(sizeClassOf(2131, 2970)).toBe('A0_FIT')
+    expect(sizeClassOf(2131, 2970)).toBe('OTHER')
     expect(sizeClassOf(2794, 2159)).toBe('HOME_PRINT')
   })
 })
@@ -135,7 +146,6 @@ describe('validateSelection', () => {
     const r = validateSelection(
       { ...FACTS, rulesVersion: '2.0.0', blockingErrors: [{ code: 'PAGE_LARGER_THAN_A0', pages: [1] }] },
       selection({ selectedSizeLayerIds: ['13R0'], sheetSplit: 'per_size', copies: 0 }),
-      SETTINGS,
     )
     expect(codes(r)).toEqual([
       'FILE_NOT_ORDERABLE',
@@ -172,10 +182,11 @@ describe('validateSelection', () => {
       'SPLIT_NEEDS_TWO_SIZES',
     ])
   })
-  it('checks copies against maxCopies only when limits are given', () => {
-    expect(validateSelection(FACTS, selection({ copies: 50 }))).toEqual({ ok: true })
-    expect(codes(validateSelection(FACTS, selection({ copies: 50 }), SETTINGS))).toEqual(['COPIES_OUT_OF_RANGE'])
-    expect(codes(validateSelection(FACTS, selection({ copies: 1.5 }), SETTINGS))).toEqual(['COPIES_OUT_OF_RANGE'])
+  it('requires copies to be a positive integer (the shop checks the maximum)', () => {
+    expect(validateSelection(FACTS, selection({ copies: 500 }))).toEqual({ ok: true })
+    for (const copies of [0, -1, 1.5, Number.NaN, Infinity]) {
+      expect(codes(validateSelection(FACTS, selection({ copies }))), String(copies)).toEqual(['COPIES_OUT_OF_RANGE'])
+    }
   })
   it('rejects malformed network input without throwing', () => {
     const bad = [null, {}, { ...selection(), copies: '2' }, { ...selection(), classification: { sizeLayerIds: 'x' } }, { ...selection(), selectedSizeLayerIds: [1] }]
@@ -185,60 +196,22 @@ describe('validateSelection', () => {
   })
 })
 
-describe('priceLine', () => {
-  it('prices together and per_size with integer VAT', () => {
-    const t = priceLine(FACTS, selection({ selectedSizeLayerIds: ['10R0', '12R0'], copies: 2 }), SETTINGS)
-    expect(t).toEqual({
+describe('countSheets', () => {
+  it('counts pages × (1 or sizes) × copies, with the rules version', () => {
+    expect(countSheets(FACTS, selection({ selectedSizeLayerIds: ['10R0', '12R0'], copies: 2 }))).toEqual({
       ok: true,
-      price: {
-        rulesVersion: RULES_VERSION,
-        settingsVersion: 1,
-        sheetsPerCopy: 2,
-        copies: 2,
-        sheetsTotal: 4,
-        pricePerSheetOre: 8900,
-        subtotalOre: 35600,
-        minimumApplied: false,
-        totalOre: 35600,
-        vatOre: 7120,
-      },
+      count: { rulesVersion: RULES_VERSION, sheetsPerCopy: 2, copies: 2, sheetsTotal: 4 },
     })
-    const p = priceLine(FACTS, selection({ selectedSizeLayerIds: ['10R0', '11R0', '12R0'], sheetSplit: 'per_size', copies: 3 }), SETTINGS)
-    expect(p.ok && p.price.sheetsTotal).toBe(18)
+    const perSize = countSheets(FACTS, selection({ selectedSizeLayerIds: ['10R0', '11R0', '12R0'], sheetSplit: 'per_size', copies: 3 }))
+    expect(perSize.ok && perSize.count.sheetsTotal).toBe(18)
   })
-  it('applies the minimum once per line, after copies', () => {
-    const one = makeFacts(1, [])
+  it('counts a file without layers', () => {
     const empty = { sizeLayerIds: [], sharedLayerIds: [], ignoredLayerIds: [] }
-    const r = priceLine(one, selection({ classification: empty, selectedSizeLayerIds: [] }), SETTINGS)
-    expect(r.ok && [r.price.minimumApplied, r.price.totalOre, r.price.vatOre]).toEqual([true, 14900, 2980])
-    const r2 = priceLine(one, selection({ classification: empty, selectedSizeLayerIds: [], copies: 2 }), SETTINGS)
-    expect(r2.ok && [r2.price.minimumApplied, r2.price.totalOre]).toEqual([false, 17800])
+    const r = countSheets(makeFacts(1, []), selection({ classification: empty, selectedSizeLayerIds: [] }))
+    expect(r.ok && r.count.sheetsTotal).toBe(1)
   })
-  it('rounds VAT half up', () => {
-    expect(vatFromInclusive(1, 2500)).toBe(0) // 0.2
-    expect(vatFromInclusive(3, 2500)).toBe(1) // 0.6
-    expect(vatFromInclusive(25, 2500)).toBe(5)
-    expect(vatFromInclusive(106, 600)).toBe(6) // 6.0
-    expect(vatFromInclusive(9, 1200)).toBe(1) // 0.964…
-    expect(vatFromInclusive(28, 2500)).toBe(6) // 5.6
-    expect(vatFromInclusive(2, 2500)).toBe(0) // 0.4
-    expect(vatFromInclusive(5, 1000)).toBe(0) // 0.4545
-    expect(vatFromInclusive(11, 1000)).toBe(1) // exactly 1.0
-    expect(vatFromInclusive(22, 2500)).toBe(4) // 4.4
-    expect(vatFromInclusive(12, 2500)).toBe(2) // 2.4
-    expect(vatFromInclusive(13, 2500)).toBe(3) // 2.6
-    expect(vatFromInclusive(2_5, 2500)).toBe(5)
-    expect(vatFromInclusive(105, 500)).toBe(5) // exactly 5.0
-    expect(vatFromInclusive(2625, 500)).toBe(125) // exactly 125.0
-    expect(vatFromInclusive(10, 1000)).toBe(1) // 0.909…
-    expect(vatFromInclusive(3, 2000)).toBe(1) // exactly 0.5 → up
-    expect(vatFromInclusive(9, 2000)).toBe(2) // exactly 1.5 → up
-  })
-  it('returns validation errors instead of a price', () => {
-    expect(priceLine(FACTS, selection({ copies: 11 }), SETTINGS)).toEqual({ ok: false, errors: [{ code: 'COPIES_OUT_OF_RANGE' }] })
-  })
-  it('throws on invalid settings (a bug)', () => {
-    expect(() => priceLine(FACTS, selection(), { ...SETTINGS, pricePerSheetOre: 89.5 })).toThrow(TypeError)
+  it('returns validation errors instead of a count', () => {
+    expect(countSheets(FACTS, selection({ copies: 0 }))).toEqual({ ok: false, errors: [{ code: 'COPIES_OUT_OF_RANGE' }] })
   })
 })
 
@@ -270,23 +243,31 @@ describe('verifyFacts', () => {
 describe('planPrint', () => {
   it('builds one job for together', () => {
     expect(planPrint(FACTS, selection({ selectedSizeLayerIds: ['12R0', '10R0'], copies: 2 }))).toEqual({
-      rulesVersion: RULES_VERSION,
-      sha256: FACTS.sha256,
-      copies: 2,
-      jobs: [
-        { jobKey: 'together', label: 'All selected sizes', pages: [1, 2], layersOn: ['10R0', '12R0', '13R0'], layersOff: ['11R0', '14R0'], sheets: 2 },
-      ],
+      ok: true,
+      plan: {
+        rulesVersion: RULES_VERSION,
+        sha256: FACTS.sha256,
+        copies: 2,
+        sheetsPerCopy: 2,
+        sheetsTotal: 4,
+        jobs: [
+          { jobKey: 'together', label: 'All selected sizes', pages: [1, 2], layersOn: ['10R0', '12R0', '13R0'], layersOff: ['11R0', '14R0'], sheets: 2 },
+        ],
+      },
     })
   })
   it('builds one job per size in PDF order for per_size', () => {
-    const plan = planPrint(FACTS, selection({ selectedSizeLayerIds: ['12R0', '10R0'], sheetSplit: 'per_size' }))
+    const plan = planOf(planPrint(FACTS, selection({ selectedSizeLayerIds: ['12R0', '10R0'], sheetSplit: 'per_size' })))
     expect(plan.jobs.map((j) => [j.jobKey, j.label, j.layersOn, j.layersOff])).toEqual([
       ['10R0', 'S', ['10R0', '13R0'], ['11R0', '12R0', '14R0']],
       ['12R0', 'L', ['12R0', '13R0'], ['10R0', '11R0', '14R0']],
     ])
   })
-  it('throws for an invalid selection', () => {
-    expect(() => planPrint(FACTS, selection({ selectedSizeLayerIds: ['14R0'] }))).toThrow()
+  it('returns validation errors instead of a plan', () => {
+    expect(planPrint(FACTS, selection({ selectedSizeLayerIds: ['14R0'] }))).toEqual({
+      ok: false,
+      errors: [{ code: 'NOT_A_SIZE_LAYER', layerIds: ['14R0'] }, { code: 'NO_SIZE_SELECTED' }],
+    })
   })
 })
 
@@ -300,7 +281,7 @@ describe('rulesFor and serialisation', () => {
     expect(canonicalJson({ b: 1, a: [{ d: 1, c: undefined, b: 2 }] })).toBe('{"a":[{"b":2,"d":1}],"b":1}')
   })
   it('round-trips outputs through JSON unchanged', () => {
-    const outputs = [FACTS, suggestClassification(FACTS), priceLine(FACTS, selection(), SETTINGS), planPrint(FACTS, selection())]
+    const outputs = [FACTS, suggestClassification(FACTS), validateSelection(FACTS, selection()), countSheets(FACTS, selection()), planPrint(FACTS, selection())]
     for (const o of outputs) expect(JSON.parse(JSON.stringify(o))).toEqual(o)
   })
 })

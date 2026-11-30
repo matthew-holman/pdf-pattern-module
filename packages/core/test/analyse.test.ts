@@ -135,7 +135,10 @@ describe('analysePdf', () => {
           { code: 'HOME_PRINT_PAGES', pages: [1] },
           { code: 'UNUSED_LAYERS', layerIds: ['7R0'] },
         ],
-        blockingErrors: [{ code: 'PAGE_LARGER_THAN_A0', pages: [2] }],
+        blockingErrors: [
+          { code: 'PAGE_LARGER_THAN_A0', pages: [2] },
+          { code: 'PAGE_NOT_A0', pages: [1] },
+        ],
       },
     })
   })

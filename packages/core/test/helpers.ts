@@ -1,12 +1,5 @@
-import type { LayerClassification, PdfFacts, PricingSettings, PrintSelection } from '../src/index.js'
+import type { LayerClassification, PdfFacts, PrintSelection } from '../src/index.js'
 
-export const SETTINGS: PricingSettings = {
-  settingsVersion: 1,
-  pricePerSheetOre: 8900,
-  minimumChargeOre: 14900,
-  maxCopies: 10,
-  vatRateBasisPoints: 2500,
-}
 
 /** Facts for a file with `pages` A0 pages and the given layer names (ids 10R0, 11R0, …). */
 export function makeFacts(pages: number, layerNames: string[], overrides: Partial<PdfFacts> = {}): PdfFacts {
@@ -16,7 +9,7 @@ export function makeFacts(pages: number, layerNames: string[], overrides: Partia
     sha256: 'a'.repeat(64),
     byteSize: 1000,
     pageCount: pages,
-    pages: Array.from({ length: pages }, () => ({ widthTenthMm: 8410, heightTenthMm: 11890, sizeClass: 'A0_FIT' as const })),
+    pages: Array.from({ length: pages }, () => ({ widthTenthMm: 8410, heightTenthMm: 11890, sizeClass: 'A0' as const })),
     layers,
     layerTree: layers.map((l) => ({ kind: 'layer' as const, layerId: l.layerId })),
     warnings: layers.length ? [] : [{ code: 'NO_LAYERS' }],

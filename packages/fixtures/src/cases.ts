@@ -1,4 +1,4 @@
-import type { PricingSettings, SheetSplit } from '@sewprinty/pattern-core'
+import type { SheetSplit } from '@sewprinty/pattern-core'
 
 /**
  * Hand-authored inputs for the generated fixtures, written with layer *names* so they
@@ -16,13 +16,6 @@ export interface FixtureSpec {
   cases?: CaseSpec[]
 }
 
-export const STANDARD_SETTINGS: PricingSettings = {
-  settingsVersion: 3,
-  pricePerSheetOre: 8900,
-  minimumChargeOre: 14900,
-  maxCopies: 20,
-  vatRateBasisPoints: 2500,
-}
 
 const none = { size: [], shared: [], ignored: [] }
 const together = (sizes: string[], copies = 1): CaseSpec => ({ sizes, sheetSplit: 'together', copies })

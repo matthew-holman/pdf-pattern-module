@@ -4,12 +4,12 @@
  * Every value is JSON-safe and every number is an integer.
  */
 
-/** Semver of the analysis + pricing rules (not of the package). */
+/** Semver of the analysis, classification, validation and planning rules (not of the package). */
 export type RulesVersion = `${number}.${number}.${number}`
 
 // ---------------------------------------------------------------- codes
 
-export type BlockingCode = 'PAGE_LARGER_THAN_A0'
+export type BlockingCode = 'PAGE_LARGER_THAN_A0' | 'PAGE_NOT_A0'
 export type WarningCode = 'HOME_PRINT_PAGES' | 'NO_LAYERS' | 'PERMISSIONS_RESTRICTED' | 'UNUSED_LAYERS'
 /** Codes that can appear inside `PdfFacts.warnings` / `PdfFacts.blockingErrors`. */
 export type IssueCode = BlockingCode | WarningCode
@@ -56,7 +56,11 @@ export interface PdfFacts {
   blockingErrors: FileIssue[]
 }
 
-export type SizeClass = 'A0_FIT' | 'HOME_PRINT' | 'OVERSIZE'
+/**
+ * A0: within 2 mm of 841 × 1,189 mm, either way up — the only size the shop prints.
+ * OVERSIZE: larger than that. HOME_PRINT: A4 or US Letter (±3 mm). OTHER: any other size.
+ */
+export type SizeClass = 'A0' | 'HOME_PRINT' | 'OTHER' | 'OVERSIZE'
 
 export interface PageFacts {
   /** After CropBox, /Rotate and UserUnit. */
@@ -110,40 +114,11 @@ export interface PrintSelection {
   classification: LayerClassification
   selectedSizeLayerIds: string[]
   sheetSplit: SheetSplit
-  /** Integer, 1 to settings.maxCopies. */
+  /** Positive integer; the shop sets and checks the maximum. */
   copies: number
 }
 
-// ---------------------------------------------------------------- pricing
-
-export interface PricingSettings {
-  /** Increments on every admin change. */
-  settingsVersion: number
-  /** Including VAT. */
-  pricePerSheetOre: number
-  /** Per print line, including VAT. */
-  minimumChargeOre: number
-  maxCopies: number
-  /** 2500 = 25 %. */
-  vatRateBasisPoints: number
-}
-
-export interface PriceBreakdown {
-  rulesVersion: RulesVersion
-  settingsVersion: number
-  sheetsPerCopy: number
-  copies: number
-  /** sheetsPerCopy × copies; also drives shipping. */
-  sheetsTotal: number
-  pricePerSheetOre: number
-  /** sheetsTotal × pricePerSheetOre */
-  subtotalOre: number
-  minimumApplied: boolean
-  /** max(subtotal, minimum), including VAT. */
-  totalOre: number
-  /** VAT part of totalOre. */
-  vatOre: number
-}
+// ---------------------------------------------------------------- validation
 
 export interface SelectionError {
   code: SelectionErrorCode
@@ -151,13 +126,6 @@ export interface SelectionError {
 }
 
 export type ValidationResult = { ok: true } | { ok: false; errors: SelectionError[] }
-
-export type PriceResult = { ok: true; price: PriceBreakdown } | { ok: false; errors: SelectionError[] }
-
-/** Only the part of PricingSettings that validation needs. */
-export interface SelectionLimits {
-  maxCopies: number
-}
 
 // ---------------------------------------------------------------- analysis result
 
@@ -194,6 +162,10 @@ export interface PrintPlan {
   rulesVersion: RulesVersion
   sha256: string
   copies: number
+  /** Σ job.sheets */
+  sheetsPerCopy: number
+  /** sheetsPerCopy × copies; equals countSheets(...).count.sheetsTotal. */
+  sheetsTotal: number
   /** together: one job; per_size: one job per selected size. */
   jobs: PrintJob[]
 }
@@ -212,3 +184,17 @@ export interface PrintJob {
   /** pages.length */
   sheets: number
 }
+
+/** How much printing a valid selection is. The shop prices and ships from this. */
+export interface SheetCount {
+  rulesVersion: RulesVersion
+  /** pageCount × (1, or the number of selected sizes when each has its own sheets). */
+  sheetsPerCopy: number
+  copies: number
+  /** sheetsPerCopy × copies */
+  sheetsTotal: number
+}
+
+export type SheetCountResult = { ok: true; count: SheetCount } | { ok: false; errors: SelectionError[] }
+
+export type PlanResult = { ok: true; plan: PrintPlan } | { ok: false; errors: SelectionError[] }

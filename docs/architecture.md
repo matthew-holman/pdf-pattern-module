@@ -27,9 +27,10 @@ shop API (app) ─────────────────────�
 
 ## What belongs in the module and what in the app
 
-**If it can change the facts, the price or the plan, it is in the module**, because the
-parity tests must cover it. If it only changes how analysis feels to the customer, it is
-app code.
+**If it can change the facts, the options a customer chooses from, or the plan (and so
+the sheets the shop prices), it is in the module**, because the parity tests must cover
+it. If it only changes how analysis feels to the customer, it is app code. Cart concerns
+(price, VAT, minimum charges, currency, shipping) are the shop's.
 
 | Piece | Changes output? | Where |
 |---|---|---|
@@ -97,12 +98,17 @@ NFC, issue ordering) is in the core so a new reader only has to report raw value
 |---|---|---|---|---|
 | `analysePdf(source, reader, options?)` | yes (async) | on drop | no (later: backend) | on the downloaded file |
 | `suggestClassification(facts)` | no | yes | no | no |
-| `validateSelection(facts, selection, limits?)` | no | before add to cart | every cart write, checkout | before printing |
-| `priceLine(facts, selection, settings)` | no | live price | charged price | confirm charge |
+| `validateSelection(facts, selection)` | no | before add to cart | every cart write, checkout | before printing |
+| `countSheets(facts, selection)` | no | input to the live price | input to the charged price | no (the plan carries it) |
 | `verifyFacts(stored, actual)` | no | no | no | yes |
-| `planPrint(facts, selection)` | no | preview (optional) | no | yes |
+| `planPrint(facts, selection)` | no | preview (optional) | no | yes; its `sheetsTotal` must equal the sheets paid for |
 
-`priceLine` always runs `validateSelection` first and returns its errors.
+`countSheets` and `planPrint` run `validateSelection` themselves and return its errors as
+values (`SheetCountResult`, `PlanResult`), so nothing can count or plan an invalid
+selection. Both are built from the same internal plan, so `countSheets(...).count.sheetsTotal`
+always equals `planPrint(...).plan.sheetsTotal`. The module has no prices, VAT, currency or
+copy maximum (D-17): the shop's pricing code turns `sheetsTotal` into a line price, in the
+storefront and the shop API alike.
 `rulesFor(version)` returns the same six functions bound to a rules major, so the print
 app can load the previous major beside the current one.
 
@@ -111,8 +117,9 @@ app can load the previous major beside the current one.
 - **Facts** (`PdfFacts`) — what the file is; re-derivable from the bytes.
 - **Suggestion** (`LayerClassification` from the heuristic) — never stored unconfirmed.
 - **Choice** (`PrintSelection`) — the only thing the browser sends; carries intent.
-- **Settings** (`PricingSettings`) — snapshotted on each order line with `settingsVersion`.
-- **Outputs** (`PriceResult`, `PrintPlan`, `VerificationResult`) — carry `rulesVersion`.
+- **Outputs** (`ValidationResult`, `SheetCountResult`, `PlanResult`, `VerificationResult`);
+  facts, sheet counts and plans carry `rulesVersion`. An order line stores the facts, the
+  selection and the `SheetCount`; the shop stores its own price beside them.
 
 All are JSON-safe (no `undefined` inside arrays, no Dates, no Maps, integers only).
 
@@ -120,10 +127,12 @@ All are JSON-safe (no `undefined` inside arrays, no Dates, no Maps, integers onl
 
 1. `analysePdf(downloaded)` → `actual`
 2. `verifyFacts(stored, actual)` — any mismatch → refund
-3. `priceLine(stored, selection, settingsSnapshot).totalOre` must equal the charge
-4. `planPrint(stored, selection)` → `writePrintJobPdf` per job → `checkPrintJobPdf` → printer
+3. `planPrint(stored, selection)` (which validates); its `plan.sheetsTotal` must equal the
+   `sheetsTotal` stored on the order line when it was paid — otherwise refund
+4. `writePrintJobPdf` per job → `checkPrintJobPdf` → printer
 
-Invariant: Σ `job.sheets` × `copies` = `priceLine(...).sheetsTotal`.
+Invariant: the shop priced `countSheets(...).count.sheetsTotal`, the print app prints
+`planPrint(...).plan`, and both come from one internal plan.
 
 ## Runtime targets
 

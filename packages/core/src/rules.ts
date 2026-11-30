@@ -1,7 +1,6 @@
 import { analysePdf as analyseImpl } from './analyse.js'
 import { suggestClassification as suggestImpl } from './classify.js'
-import { planPrint as planImpl } from './plan.js'
-import { priceLine as priceImpl } from './price.js'
+import { countSheets as countImpl, planPrint as planImpl } from './plan.js'
 import { validateSelection as validateImpl } from './validate.js'
 import { verifyFacts as verifyImpl } from './verify.js'
 import { RULES_VERSION, majorOf } from './version.js'
@@ -10,12 +9,10 @@ import type {
   AnalysisResult,
   LayerClassification,
   PdfFacts,
-  PriceResult,
-  PricingSettings,
-  PrintPlan,
+  PlanResult,
   PrintSelection,
   RulesVersion,
-  SelectionLimits,
+  SheetCountResult,
   ValidationResult,
   VerificationResult,
 } from './types.js'
@@ -25,10 +22,10 @@ export interface Rules {
   readonly rulesVersion: RulesVersion
   analysePdf(source: ByteSource, reader: PdfReader, options?: AnalyseOptions): Promise<AnalysisResult>
   suggestClassification(facts: PdfFacts): LayerClassification
-  validateSelection(facts: PdfFacts, selection: PrintSelection, limits?: SelectionLimits): ValidationResult
-  priceLine(facts: PdfFacts, selection: PrintSelection, settings: PricingSettings): PriceResult
+  validateSelection(facts: PdfFacts, selection: PrintSelection): ValidationResult
+  countSheets(facts: PdfFacts, selection: PrintSelection): SheetCountResult
   verifyFacts(stored: PdfFacts, actual: PdfFacts): VerificationResult
-  planPrint(facts: PdfFacts, selection: PrintSelection): PrintPlan
+  planPrint(facts: PdfFacts, selection: PrintSelection): PlanResult
 }
 
 function bind(rulesVersion: RulesVersion): Rules {
@@ -37,10 +34,8 @@ function bind(rulesVersion: RulesVersion): Rules {
     analysePdf: (source: ByteSource, reader: PdfReader, options?: AnalyseOptions) =>
       analyseImpl(rulesVersion, source, reader, options),
     suggestClassification: (facts: PdfFacts) => suggestImpl(facts),
-    validateSelection: (facts: PdfFacts, selection: PrintSelection, limits?: SelectionLimits) =>
-      validateImpl(rulesVersion, facts, selection, limits),
-    priceLine: (facts: PdfFacts, selection: PrintSelection, settings: PricingSettings) =>
-      priceImpl(rulesVersion, facts, selection, settings),
+    validateSelection: (facts: PdfFacts, selection: PrintSelection) => validateImpl(rulesVersion, facts, selection),
+    countSheets: (facts: PdfFacts, selection: PrintSelection) => countImpl(rulesVersion, facts, selection),
     verifyFacts: (stored: PdfFacts, actual: PdfFacts) => verifyImpl(stored, actual),
     planPrint: (facts: PdfFacts, selection: PrintSelection) => planImpl(rulesVersion, facts, selection),
   })

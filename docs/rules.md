@@ -24,13 +24,17 @@ Steps run in order. Steps 1–3 stop analysis and return `{ ok: false, error }`.
    - `tenths = |box side in pt| × UserUnit × 254 / 72`, computed in that order
    - `/Rotate` 90 or 270 (after normalising to 0–359) swaps width and height
    - round once, half away from zero, to an integer of tenths of a mm
-6. **Size class**, per page, first match wins (values in tenths of mm):
+6. **Size class**, per page, first match wins (values in tenths of mm). The shop prints
+   A0 only, so every page must be A0 **[D-18]**:
    - `OVERSIZE` — fits neither `w ≤ 8430 ∧ h ≤ 11910` nor `w ≤ 11910 ∧ h ≤ 8430`
      (A0 841 × 1,189 mm + 2 mm per dimension **[D-4]**). Raises blocking
      `PAGE_LARGER_THAN_A0 { pages }`.
+   - `A0` — `|w − 8410| ≤ 20 ∧ |h − 11890| ≤ 20` in either orientation.
    - `HOME_PRINT` — `|w − W| ≤ 30 ∧ |h − H| ≤ 30` in either orientation, for
-     A4 (2100 × 2970) or Letter (2159 × 2794). Raises warning `HOME_PRINT_PAGES { pages }`.
-   - `A0_FIT` — otherwise.
+     A4 (2100 × 2970) or Letter (2159 × 2794). Raises warning `HOME_PRINT_PAGES { pages }`
+     (so the UI can say it looks like the home-print file) and counts as not A0.
+   - `OTHER` — any other size (A1, a part-A0 last page, …).
+   - `HOME_PRINT` and `OTHER` pages raise blocking `PAGE_NOT_A0 { pages }`.
 7. **Layers**, from the document's optional content properties:
    - `layers` in `/OCGs` order; `layerId = "<num>R<gen>"` (e.g. `12R0`)
    - `name` = decoded `/Name`, `String.prototype.normalize('NFC')`, nothing else changed
@@ -45,7 +49,7 @@ Steps run in order. Steps 1–3 stop analysis and return `{ ok: false, error }`.
      dropped; empty groups are kept. No `/Order` → flat list of all layers **[D-7]**.
    - no OCGs → warning `NO_LAYERS`, `layers = []`, `layerTree = []`
 
-Issue ordering is fixed: `blockingErrors = [PAGE_LARGER_THAN_A0]`;
+Issue ordering is fixed: `blockingErrors = [PAGE_LARGER_THAN_A0, PAGE_NOT_A0]`;
 `warnings = [PERMISSIONS_RESTRICTED, HOME_PRINT_PAGES, NO_LAYERS, UNUSED_LAYERS]` (each present or not).
 `pages` lists are 1-based and ascending.
 
@@ -53,8 +57,8 @@ Cancellation: `options.signal.aborted` is checked before opening, between pages 
 between hash chunks; an aborted analysis returns `{ ok: false, error: { code: 'ABORTED' } }`
 **[D-3]**. Progress: `onProgress({ phase: 'pages' | 'hash', done, total })`.
 
-Page usage is recorded but does not change pricing in 1.x: a selected size is still
-charged for every page (counting sheets by usage would be a major change).
+Page usage is recorded but does not change the plan in 1.x: a selected size still prints
+on every page (planning or counting by usage would be a major change).
 
 ## 2. Classification heuristic (`suggestClassification`)
 
@@ -107,25 +111,22 @@ Returns **every** failure, in this order (each code at most once, with offending
 6. `NO_SIZE_SELECTED` — `sizeLayerIds` non-empty and no valid size selected
 7. `SPLIT_NEEDS_TWO_SIZES` — `per_size` with fewer than two distinct selected sizes
    (this also rejects `per_size` on a file with no size layers)
-8. `COPIES_OUT_OF_RANGE` — `copies` not an integer in `1..maxCopies`
-   (`maxCopies` from the optional third argument; without it only `≥ 1` integer) **[D-2]**
+8. `COPIES_OUT_OF_RANGE` — `copies` is not a positive (safe) integer. The maximum is shop
+   policy and the shop checks it **[D-17]**
 
-## 4. Pricing (`priceLine`)
+## 4. Sheet count (`countSheets`)
 
-Only after validation passes (otherwise `{ ok: false, errors }`). All integers:
+Validates first (otherwise `{ ok: false, errors }`), then returns
+`{ ok: true, count: { rulesVersion, sheetsPerCopy, copies, sheetsTotal } }`:
 
 ```
-sheetsPerCopy = pageCount × (together ? 1 : selectedSizes)
+sheetsPerCopy = Σ job.sheets          = pageCount × (together ? 1 : selected sizes)
 sheetsTotal   = sheetsPerCopy × copies
-subtotalOre   = sheetsTotal × pricePerSheetOre
-totalOre      = max(subtotalOre, minimumChargeOre)       minimumApplied = subtotal < minimum
-vatOre        = round_half_up(totalOre × rate / (10000 + rate))   rate = vatRateBasisPoints
-              = floor((2 × totalOre × rate + d) / (2 × d)),  d = 10000 + rate
 ```
 
-The minimum applies once per print line, after copies. Shipping is not priced here.
-`PricingSettings` must hold non-negative safe integers (`maxCopies ≥ 1`); anything else
-is a caller bug and throws.
+It is computed from the same internal plan `planPrint` returns, so what the shop charges
+for is what is printed. The module counts sheets; it does not price them. Money, VAT,
+minimum charges, currency, shipping and the copy maximum are the shop's **[D-17]**.
 
 ## 5. Verification (`verifyFacts(stored, actual)`)
 
@@ -140,8 +141,9 @@ is a caller bug and throws.
 
 ## 6. Print planning (`planPrint`)
 
-Precondition: the selection is valid (callers validate or price first); violating it
-throws. Layer lists are in PDF layer order; jobs are in PDF order of their size layer.
+Validates first (otherwise `{ ok: false, errors }`), then returns `{ ok: true, plan }`.
+The plan carries `sheetsPerCopy` (Σ `job.sheets`) and `sheetsTotal` (× `copies`). Layer
+lists are in PDF layer order; jobs are in PDF order of their size layer.
 
 - `together`: one job `{ jobKey: 'together', label: 'All selected sizes',
   layersOn: shared ∪ selected sizes, layersOff: everything else }`

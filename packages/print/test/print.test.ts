@@ -10,7 +10,7 @@ const planned: { name: string; i: number; bytes: Uint8Array; plan: PrintPlan; jo
 for (const name of fixtures) {
   const { bytes, expected } = await loadFixture(name)
   expected.cases.forEach((c, i) => {
-    if (c.plan) for (const job of c.plan.jobs) planned.push({ name, i, bytes, plan: c.plan, job })
+    if (c.plan.ok) for (const job of c.plan.plan.jobs) planned.push({ name, i, bytes, plan: c.plan.plan, job })
   })
 }
 

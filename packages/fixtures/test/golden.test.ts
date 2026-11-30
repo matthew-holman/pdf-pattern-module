@@ -18,11 +18,13 @@ describe.each(names)('fixture %s', (name) => {
     expect(canonicalJson(out.analysis)).toBe(canonicalJson(expected.analysis))
     out.cases.forEach((c, i) => {
       const e = expected.cases[i]!
-      expect(canonicalJson(c.price)).toBe(canonicalJson(e.price))
+      expect(canonicalJson(c.count)).toBe(canonicalJson(e.count))
       expect(canonicalJson(c.plan)).toBe(canonicalJson(e.plan))
-      // Sheets invariant: what is printed is what is charged.
-      if (c.price.ok && c.plan) {
-        expect(c.plan.jobs.reduce((n, j) => n + j.sheets, 0) * c.plan.copies).toBe(c.price.price.sheetsTotal)
+      // Sheets invariant: what the shop charges for is what is printed.
+      expect(c.plan.ok).toBe(c.count.ok)
+      if (c.count.ok && c.plan.ok) {
+        expect(c.plan.plan.sheetsTotal).toBe(c.count.count.sheetsTotal)
+        expect(c.plan.plan.jobs.reduce((n, j) => n + j.sheets, 0) * c.plan.plan.copies).toBe(c.count.count.sheetsTotal)
       }
     })
 

@@ -14,12 +14,12 @@
         {
           "widthTenthMm": 8410,
           "heightTenthMm": 11890,
-          "sizeClass": "A0_FIT"
+          "sizeClass": "A0"
         },
         {
           "widthTenthMm": 8410,
           "heightTenthMm": 11890,
-          "sizeClass": "A0_FIT"
+          "sizeClass": "A0"
         }
       ],
       "layers": [
@@ -194,55 +194,47 @@
         "sheetSplit": "together",
         "copies": 1
       },
-      "settings": {
-        "settingsVersion": 3,
-        "pricePerSheetOre": 8900,
-        "minimumChargeOre": 14900,
-        "maxCopies": 20,
-        "vatRateBasisPoints": 2500
-      },
-      "price": {
+      "count": {
         "ok": true,
-        "price": {
+        "count": {
           "rulesVersion": "1.1.0",
-          "settingsVersion": 3,
           "sheetsPerCopy": 2,
           "copies": 1,
-          "sheetsTotal": 2,
-          "pricePerSheetOre": 8900,
-          "subtotalOre": 17800,
-          "minimumApplied": false,
-          "totalOre": 17800,
-          "vatOre": 3560
+          "sheetsTotal": 2
         }
       },
       "plan": {
-        "rulesVersion": "1.1.0",
-        "sha256": "cf92d2651c48ee715de9c97d9208b66783391b65e5ff616244b9ee83281e872d",
-        "copies": 1,
-        "jobs": [
-          {
-            "jobKey": "together",
-            "label": "All selected sizes",
-            "pages": [
-              1,
-              2
-            ],
-            "layersOn": [
-              "5R0",
-              "6R0",
-              "9R0"
-            ],
-            "layersOff": [
-              "7R0",
-              "8R0",
-              "10R0",
-              "11R0",
-              "12R0"
-            ],
-            "sheets": 2
-          }
-        ]
+        "ok": true,
+        "plan": {
+          "rulesVersion": "1.1.0",
+          "sha256": "cf92d2651c48ee715de9c97d9208b66783391b65e5ff616244b9ee83281e872d",
+          "copies": 1,
+          "sheetsPerCopy": 2,
+          "sheetsTotal": 2,
+          "jobs": [
+            {
+              "jobKey": "together",
+              "label": "All selected sizes",
+              "pages": [
+                1,
+                2
+              ],
+              "layersOn": [
+                "5R0",
+                "6R0",
+                "9R0"
+              ],
+              "layersOff": [
+                "7R0",
+                "8R0",
+                "10R0",
+                "11R0",
+                "12R0"
+              ],
+              "sheets": 2
+            }
+          ]
+        }
       }
     },
     {
@@ -272,97 +264,89 @@
         "sheetSplit": "per_size",
         "copies": 2
       },
-      "settings": {
-        "settingsVersion": 3,
-        "pricePerSheetOre": 8900,
-        "minimumChargeOre": 14900,
-        "maxCopies": 20,
-        "vatRateBasisPoints": 2500
-      },
-      "price": {
+      "count": {
         "ok": true,
-        "price": {
+        "count": {
           "rulesVersion": "1.1.0",
-          "settingsVersion": 3,
           "sheetsPerCopy": 6,
           "copies": 2,
-          "sheetsTotal": 12,
-          "pricePerSheetOre": 8900,
-          "subtotalOre": 106800,
-          "minimumApplied": false,
-          "totalOre": 106800,
-          "vatOre": 21360
+          "sheetsTotal": 12
         }
       },
       "plan": {
-        "rulesVersion": "1.1.0",
-        "sha256": "cf92d2651c48ee715de9c97d9208b66783391b65e5ff616244b9ee83281e872d",
-        "copies": 2,
-        "jobs": [
-          {
-            "jobKey": "8R0",
-            "label": "W34",
-            "pages": [
-              1,
-              2
-            ],
-            "layersOn": [
-              "5R0",
-              "6R0",
-              "8R0"
-            ],
-            "layersOff": [
-              "7R0",
-              "9R0",
-              "10R0",
-              "11R0",
-              "12R0"
-            ],
-            "sheets": 2
-          },
-          {
-            "jobKey": "10R0",
-            "label": "W38",
-            "pages": [
-              1,
-              2
-            ],
-            "layersOn": [
-              "5R0",
-              "6R0",
-              "10R0"
-            ],
-            "layersOff": [
-              "7R0",
-              "8R0",
-              "9R0",
-              "11R0",
-              "12R0"
-            ],
-            "sheets": 2
-          },
-          {
-            "jobKey": "12R0",
-            "label": "Plus 52",
-            "pages": [
-              1,
-              2
-            ],
-            "layersOn": [
-              "5R0",
-              "6R0",
-              "12R0"
-            ],
-            "layersOff": [
-              "7R0",
-              "8R0",
-              "9R0",
-              "10R0",
-              "11R0"
-            ],
-            "sheets": 2
-          }
-        ]
+        "ok": true,
+        "plan": {
+          "rulesVersion": "1.1.0",
+          "sha256": "cf92d2651c48ee715de9c97d9208b66783391b65e5ff616244b9ee83281e872d",
+          "copies": 2,
+          "sheetsPerCopy": 6,
+          "sheetsTotal": 12,
+          "jobs": [
+            {
+              "jobKey": "8R0",
+              "label": "W34",
+              "pages": [
+                1,
+                2
+              ],
+              "layersOn": [
+                "5R0",
+                "6R0",
+                "8R0"
+              ],
+              "layersOff": [
+                "7R0",
+                "9R0",
+                "10R0",
+                "11R0",
+                "12R0"
+              ],
+              "sheets": 2
+            },
+            {
+              "jobKey": "10R0",
+              "label": "W38",
+              "pages": [
+                1,
+                2
+              ],
+              "layersOn": [
+                "5R0",
+                "6R0",
+                "10R0"
+              ],
+              "layersOff": [
+                "7R0",
+                "8R0",
+                "9R0",
+                "11R0",
+                "12R0"
+              ],
+              "sheets": 2
+            },
+            {
+              "jobKey": "12R0",
+              "label": "Plus 52",
+              "pages": [
+                1,
+                2
+              ],
+              "layersOn": [
+                "5R0",
+                "6R0",
+                "12R0"
+              ],
+              "layersOff": [
+                "7R0",
+                "8R0",
+                "9R0",
+                "10R0",
+                "11R0"
+              ],
+              "sheets": 2
+            }
+          ]
+        }
       }
     },
     {
@@ -394,55 +378,47 @@
         "sheetSplit": "together",
         "copies": 1
       },
-      "settings": {
-        "settingsVersion": 3,
-        "pricePerSheetOre": 8900,
-        "minimumChargeOre": 14900,
-        "maxCopies": 20,
-        "vatRateBasisPoints": 2500
-      },
-      "price": {
+      "count": {
         "ok": true,
-        "price": {
+        "count": {
           "rulesVersion": "1.1.0",
-          "settingsVersion": 3,
           "sheetsPerCopy": 2,
           "copies": 1,
-          "sheetsTotal": 2,
-          "pricePerSheetOre": 8900,
-          "subtotalOre": 17800,
-          "minimumApplied": false,
-          "totalOre": 17800,
-          "vatOre": 3560
+          "sheetsTotal": 2
         }
       },
       "plan": {
-        "rulesVersion": "1.1.0",
-        "sha256": "cf92d2651c48ee715de9c97d9208b66783391b65e5ff616244b9ee83281e872d",
-        "copies": 1,
-        "jobs": [
-          {
-            "jobKey": "together",
-            "label": "All selected sizes",
-            "pages": [
-              1,
-              2
-            ],
-            "layersOn": [
-              "5R0",
-              "6R0",
-              "8R0",
-              "9R0",
-              "10R0",
-              "11R0",
-              "12R0"
-            ],
-            "layersOff": [
-              "7R0"
-            ],
-            "sheets": 2
-          }
-        ]
+        "ok": true,
+        "plan": {
+          "rulesVersion": "1.1.0",
+          "sha256": "cf92d2651c48ee715de9c97d9208b66783391b65e5ff616244b9ee83281e872d",
+          "copies": 1,
+          "sheetsPerCopy": 2,
+          "sheetsTotal": 2,
+          "jobs": [
+            {
+              "jobKey": "together",
+              "label": "All selected sizes",
+              "pages": [
+                1,
+                2
+              ],
+              "layersOn": [
+                "5R0",
+                "6R0",
+                "8R0",
+                "9R0",
+                "10R0",
+                "11R0",
+                "12R0"
+              ],
+              "layersOff": [
+                "7R0"
+              ],
+              "sheets": 2
+            }
+          ]
+        }
       }
     }
   ]

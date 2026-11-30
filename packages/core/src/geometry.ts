@@ -1,7 +1,7 @@
 import type { PdfBox, RawPageGeometry } from './ports.js'
 import type { PageFacts, SizeClass } from './types.js'
 
-/** A0 is 841 × 1,189 mm; tolerance +2 mm per dimension (docs/decisions.md D-4). */
+/** A0 is 841 × 1,189 mm; a page is A0 within ±2 mm per dimension (docs/decisions.md D-4, D-18). */
 export const A0_TENTH_MM = { w: 8410, h: 11890 } as const
 export const A0_TOLERANCE_TENTH_MM = 20
 
@@ -68,10 +68,11 @@ export function sizeClassOf(widthTenthMm: number, heightTenthMm: number): SizeCl
   const maxW = A0_TENTH_MM.w + A0_TOLERANCE_TENTH_MM
   const maxH = A0_TENTH_MM.h + A0_TOLERANCE_TENTH_MM
   if (!fits(widthTenthMm, heightTenthMm, maxW, maxH)) return 'OVERSIZE'
+  if (near(widthTenthMm, heightTenthMm, A0_TENTH_MM.w, A0_TENTH_MM.h, A0_TOLERANCE_TENTH_MM)) return 'A0'
   for (const s of HOME_PRINT_SIZES_TENTH_MM) {
     if (near(widthTenthMm, heightTenthMm, s.w, s.h, HOME_PRINT_TOLERANCE_TENTH_MM)) return 'HOME_PRINT'
   }
-  return 'A0_FIT'
+  return 'OTHER'
 }
 
 export function pageFacts(g: RawPageGeometry): PageFacts {

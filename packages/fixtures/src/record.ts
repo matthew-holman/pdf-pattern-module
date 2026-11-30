@@ -7,7 +7,7 @@ import {
   type PrintSelection,
 } from '@sewprinty/pattern-core'
 import { memoryByteSource, createPdfjsReader } from '@sewprinty/pattern-pdfjs'
-import { FIXTURE_SPECS, STANDARD_SETTINGS, type CaseSpec, type FixtureSpec } from './cases.js'
+import { FIXTURE_SPECS, type CaseSpec, type FixtureSpec } from './cases.js'
 import { CORPUS_DIR, fixturePdfPath, listFixtures } from './corpus.js'
 import type { Expected } from './golden.js'
 
@@ -120,9 +120,7 @@ export async function recordExpected(names?: string[], options: RecordOptions = 
           sheetSplit: c.sheetSplit,
           copies: c.copies,
         }
-        const price = currentRules.priceLine(f, selection, STANDARD_SETTINGS)
-        const plan = price.ok ? currentRules.planPrint(f, selection) : null
-        return { selection, settings: STANDARD_SETTINGS, price, plan }
+        return { selection, count: currentRules.countSheets(f, selection), plan: currentRules.planPrint(f, selection) }
       })
     }
 

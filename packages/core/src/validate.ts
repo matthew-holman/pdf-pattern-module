@@ -5,7 +5,6 @@ import type {
   RulesVersion,
   SelectionError,
   SelectionErrorCode,
-  SelectionLimits,
   ValidationResult,
 } from './types.js'
 
@@ -58,7 +57,6 @@ export function validateSelection(
   rulesVersion: RulesVersion,
   facts: PdfFacts,
   selection: PrintSelection,
-  limits?: SelectionLimits,
 ): ValidationResult {
   if (!isWellFormedSelection(selection)) return { ok: false, errors: [{ code: 'MALFORMED_SELECTION' }] }
   const errors = new Errors()
@@ -100,9 +98,8 @@ export function validateSelection(
   // per_size needs two or more sizes (also rejects per_size without size layers).
   if (selection.sheetSplit === 'per_size' && validSelected.length < 2) errors.add('SPLIT_NEEDS_TWO_SIZES')
 
-  // Copies.
-  const max = limits?.maxCopies ?? Number.MAX_SAFE_INTEGER
-  if (!Number.isInteger(selection.copies) || selection.copies < 1 || selection.copies > max) {
+  // Copies: a positive integer. The maximum is shop policy, checked by the shop.
+  if (!Number.isSafeInteger(selection.copies) || selection.copies < 1) {
     errors.add('COPIES_OUT_OF_RANGE')
   }
 

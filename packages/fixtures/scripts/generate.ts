@@ -121,7 +121,7 @@ const builders: Record<string, Builder> = {
 
   async 'flat-size-names'() {
     const doc = await newDoc()
-    doc.addPage([mm(800), mm(1100)])
+    doc.addPage(A0)
     addLayers(
       doc,
       [

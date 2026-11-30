@@ -124,6 +124,9 @@ export async function analysePdf(
     const blockingErrors: FileIssue[] = []
     const oversize = pageNumbersWhere(pages, 'OVERSIZE')
     if (oversize.length) blockingErrors.push({ code: 'PAGE_LARGER_THAN_A0', pages: oversize })
+    // The shop prints A0 only: every other size that fits is blocking too (D-18).
+    const notA0 = pages.flatMap((p, k) => (p.sizeClass === 'HOME_PRINT' || p.sizeClass === 'OTHER' ? [k + 1] : []))
+    if (notA0.length) blockingErrors.push({ code: 'PAGE_NOT_A0', pages: notA0 })
 
     const warnings: FileIssue[] = []
     if (doc.permissionsRestricted) warnings.push({ code: 'PERMISSIONS_RESTRICTED' })

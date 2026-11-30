@@ -10,6 +10,14 @@ A rules **major** means stored facts become `FACTS_OUTDATED`; see docs/rules.md.
   OCMDs). New warning `UNUSED_LAYERS`; new selection code `SIZE_LAYER_UNUSED`.
   Facts from 1.0.x stay valid (no `pages` → the new checks are skipped).
 - Reader port: `OpenedPdf.getLayerUsage(page)`.
+- A0 only (D-18): every page must be A0 within ±2 mm; any other page raises blocking
+  `PAGE_NOT_A0` (A4/Letter pages also keep the `HOME_PRINT_PAGES` warning). `sizeClass` is
+  now `A0 | HOME_PRINT | OTHER | OVERSIZE` (was `A0_FIT | HOME_PRINT | OVERSIZE`).
+- Pricing moved out to the shop (D-17): `priceLine`, `PricingSettings`, `PriceBreakdown`,
+  `PriceResult`, `vatFromInclusive` and `validateSelection`'s `limits` are removed. New
+  `countSheets(facts, selection)` returns a `SheetCountResult` (the sheets the shop prices);
+  `planPrint` now returns a `PlanResult` instead of throwing, and `PrintPlan` carries
+  `sheetsPerCopy` and `sheetsTotal`. Fixture cases record `count` and `plan` results.
 - `@sewprinty/pattern-browser` removed: worker wiring, progress, cancellation and the
   preview are storefront code. `pattern-pdfjs` now exports `fileByteSource` (renamed from
   `byteSourceFromBlob`; also `memoryByteSource`, `fileHandleByteSource`, `r2ByteSource`) and

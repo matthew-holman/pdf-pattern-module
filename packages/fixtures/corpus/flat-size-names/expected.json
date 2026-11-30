@@ -7,14 +7,14 @@
     "ok": true,
     "facts": {
       "rulesVersion": "1.1.0",
-      "sha256": "d66800cfe2de5934fcff37f9b99e0dc16eec3d911721548848f21d2eac71e1a5",
+      "sha256": "f056e51ace218e8114fc40fb298b161f475d4d4bf4dc7db1fa9edc900be98228",
       "byteSize": 3038,
       "pageCount": 1,
       "pages": [
         {
-          "widthTenthMm": 8000,
-          "heightTenthMm": 11000,
-          "sizeClass": "A0_FIT"
+          "widthTenthMm": 8410,
+          "heightTenthMm": 11890,
+          "sizeClass": "A0"
         }
       ],
       "layers": [
@@ -233,59 +233,51 @@
         "sheetSplit": "together",
         "copies": 1
       },
-      "settings": {
-        "settingsVersion": 3,
-        "pricePerSheetOre": 8900,
-        "minimumChargeOre": 14900,
-        "maxCopies": 20,
-        "vatRateBasisPoints": 2500
-      },
-      "price": {
+      "count": {
         "ok": true,
-        "price": {
+        "count": {
           "rulesVersion": "1.1.0",
-          "settingsVersion": 3,
           "sheetsPerCopy": 1,
           "copies": 1,
-          "sheetsTotal": 1,
-          "pricePerSheetOre": 8900,
-          "subtotalOre": 8900,
-          "minimumApplied": true,
-          "totalOre": 14900,
-          "vatOre": 2980
+          "sheetsTotal": 1
         }
       },
       "plan": {
-        "rulesVersion": "1.1.0",
-        "sha256": "d66800cfe2de5934fcff37f9b99e0dc16eec3d911721548848f21d2eac71e1a5",
-        "copies": 1,
-        "jobs": [
-          {
-            "jobKey": "together",
-            "label": "All selected sizes",
-            "pages": [
-              1
-            ],
-            "layersOn": [
-              "6R0",
-              "11R0",
-              "12R0",
-              "13R0",
-              "16R0"
-            ],
-            "layersOff": [
-              "4R0",
-              "5R0",
-              "7R0",
-              "8R0",
-              "9R0",
-              "10R0",
-              "14R0",
-              "15R0"
-            ],
-            "sheets": 1
-          }
-        ]
+        "ok": true,
+        "plan": {
+          "rulesVersion": "1.1.0",
+          "sha256": "f056e51ace218e8114fc40fb298b161f475d4d4bf4dc7db1fa9edc900be98228",
+          "copies": 1,
+          "sheetsPerCopy": 1,
+          "sheetsTotal": 1,
+          "jobs": [
+            {
+              "jobKey": "together",
+              "label": "All selected sizes",
+              "pages": [
+                1
+              ],
+              "layersOn": [
+                "6R0",
+                "11R0",
+                "12R0",
+                "13R0",
+                "16R0"
+              ],
+              "layersOff": [
+                "4R0",
+                "5R0",
+                "7R0",
+                "8R0",
+                "9R0",
+                "10R0",
+                "14R0",
+                "15R0"
+              ],
+              "sheets": 1
+            }
+          ]
+        }
       }
     },
     {
@@ -319,84 +311,76 @@
         "sheetSplit": "per_size",
         "copies": 3
       },
-      "settings": {
-        "settingsVersion": 3,
-        "pricePerSheetOre": 8900,
-        "minimumChargeOre": 14900,
-        "maxCopies": 20,
-        "vatRateBasisPoints": 2500
-      },
-      "price": {
+      "count": {
         "ok": true,
-        "price": {
+        "count": {
           "rulesVersion": "1.1.0",
-          "settingsVersion": 3,
           "sheetsPerCopy": 2,
           "copies": 3,
-          "sheetsTotal": 6,
-          "pricePerSheetOre": 8900,
-          "subtotalOre": 53400,
-          "minimumApplied": false,
-          "totalOre": 53400,
-          "vatOre": 10680
+          "sheetsTotal": 6
         }
       },
       "plan": {
-        "rulesVersion": "1.1.0",
-        "sha256": "d66800cfe2de5934fcff37f9b99e0dc16eec3d911721548848f21d2eac71e1a5",
-        "copies": 3,
-        "jobs": [
-          {
-            "jobKey": "5R0",
-            "label": "S",
-            "pages": [
-              1
-            ],
-            "layersOn": [
-              "5R0",
-              "11R0",
-              "12R0",
-              "13R0",
-              "16R0"
-            ],
-            "layersOff": [
-              "4R0",
-              "6R0",
-              "7R0",
-              "8R0",
-              "9R0",
-              "10R0",
-              "14R0",
-              "15R0"
-            ],
-            "sheets": 1
-          },
-          {
-            "jobKey": "6R0",
-            "label": "M",
-            "pages": [
-              1
-            ],
-            "layersOn": [
-              "6R0",
-              "11R0",
-              "12R0",
-              "13R0",
-              "16R0"
-            ],
-            "layersOff": [
-              "4R0",
-              "5R0",
-              "7R0",
-              "8R0",
-              "9R0",
-              "10R0",
-              "14R0",
-              "15R0"
-            ],
-            "sheets": 1
-          }
-        ]
+        "ok": true,
+        "plan": {
+          "rulesVersion": "1.1.0",
+          "sha256": "f056e51ace218e8114fc40fb298b161f475d4d4bf4dc7db1fa9edc900be98228",
+          "copies": 3,
+          "sheetsPerCopy": 2,
+          "sheetsTotal": 6,
+          "jobs": [
+            {
+              "jobKey": "5R0",
+              "label": "S",
+              "pages": [
+                1
+              ],
+              "layersOn": [
+                "5R0",
+                "11R0",
+                "12R0",
+                "13R0",
+                "16R0"
+              ],
+              "layersOff": [
+                "4R0",
+                "6R0",
+                "7R0",
+                "8R0",
+                "9R0",
+                "10R0",
+                "14R0",
+                "15R0"
+              ],
+              "sheets": 1
+            },
+            {
+              "jobKey": "6R0",
+              "label": "M",
+              "pages": [
+                1
+              ],
+              "layersOn": [
+                "6R0",
+                "11R0",
+                "12R0",
+                "13R0",
+                "16R0"
+              ],
+              "layersOff": [
+                "4R0",
+                "5R0",
+                "7R0",
+                "8R0",
+                "9R0",
+                "10R0",
+                "14R0",
+                "15R0"
+              ],
+              "sheets": 1
+            }
+          ]
+        }
       }
     }
   ]
